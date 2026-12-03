@@ -8,10 +8,14 @@ non-zero code.
 ## 1. FLORES-200 (language tax)
 
 - Source: Facebook AI Research, FLORES-200 parallel evaluation set.
-- Files: `https://dl.fbaipublicfiles.com/flores200/flores200_dataset.tar.gz`
+- Original tarball: `https://dl.fbaipublicfiles.com/flores200/flores200_dataset.tar.gz`
+  (HTTP 403 from this host on 2 December 2026).
+- Access path used: public mirror in Petrov, La Malfa, Torr, Bibi,
+  NeurIPS 2023 replication repo,
+  `https://github.com/AleksandarPetrov/tokenization-fairness`
+  (`flores200_dataset/dev/{code}.dev`). Same CC-BY-SA 4.0 sentences.
 - Paper: NLLB Team, "No Language Left Behind", TMLR 2022,
   https://arxiv.org/abs/2207.04672
-- License: CC-BY-SA 4.0 (see the tarball README).
 - What we use: `dev` split, 997 aligned sentences per language.
 - Local path after `make kappa`: `data/raw/flores200_dataset/`.
 - Output: `data/processed/kappa_by_language.csv`,

@@ -10,9 +10,7 @@ is omitted from the table and listed in data/processed/kappa_notes.txt.
 
 from __future__ import annotations
 
-import io
 import sys
-import tarfile
 import urllib.request
 from pathlib import Path
 
@@ -20,8 +18,13 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "processed"
 TABLES = ROOT / "paper" / "tables"
-FLORES_URL = "https://dl.fbaipublicfiles.com/flores200/flores200_dataset.tar.gz"
-TAR = RAW / "flores200_dataset.tar.gz"
+# Official tarball (dl.fbaipublicfiles.com) returns 403 from this host.
+# FLORES-200 dev files are mirrored in Petrov et al.'s public NeurIPS 2023
+# replication repo (CC-BY-SA 4.0, same sentences).
+FLORES_RAW = (
+    "https://raw.githubusercontent.com/AleksandarPetrov/"
+    "tokenization-fairness/main/flores200_dataset/dev/{code}.dev"
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from languages import ENGLISH, LANGS  # noqa: E402
@@ -52,24 +55,26 @@ TOKENIZER_SPECS = [
 ]
 
 
+def _urlopen(url: str) -> bytes:
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "language-tax/0.1 (research; parag@rigai.co)"},
+    )
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        return resp.read()
+
+
 def download_flores() -> Path:
-    dest = RAW / "flores200_dataset"
-    probe = dest / "dev" / "eng_Latn.dev"
-    if probe.exists():
-        return dest
-    RAW.mkdir(parents=True, exist_ok=True)
-    print(f"Downloading {FLORES_URL}", flush=True)
-    urllib.request.urlretrieve(FLORES_URL, TAR)
-    print(f"Extracting {TAR}", flush=True)
-    with tarfile.open(TAR, "r:gz") as tf:
-        tf.extractall(RAW)
-    if not probe.exists():
-        # Some tarballs wrap an extra directory.
-        matches = list(RAW.glob("**/eng_Latn.dev"))
-        if not matches:
-            raise FileNotFoundError("FLORES-200 eng_Latn.dev not found after extract")
-        return matches[0].parents[1]
-    return dest
+    dest = RAW / "flores200_dataset" / "dev"
+    dest.mkdir(parents=True, exist_ok=True)
+    for code, name, iso, script in LANGS:
+        path = dest / f"{code}.dev"
+        if path.exists() and path.stat().st_size > 0:
+            continue
+        url = FLORES_RAW.format(code=code)
+        print(f"Downloading {code} from GitHub mirror", flush=True)
+        path.write_bytes(_urlopen(url))
+    return dest.parent
 
 
 def read_dev(root: Path, code: str) -> list[str]:
@@ -179,31 +184,59 @@ def write_csv(rows, tokenizers, path: Path):
 
 
 def write_tex(rows, tokenizers, path: Path):
-    """Top 40 by cl100k kappa if present, else by first tokenizer."""
+    """All measured languages, sorted by cl100k kappa."""
     key = (
         "kappa_cl100k_base"
         if any(t.name == "cl100k_base" for t in tokenizers)
         else f"kappa_{tokenizers[0].name}"
     )
+    show = [t for t in tokenizers if t.name in {
+        "cl100k_base", "o200k_base", "llama3", "qwen25", "mistral"
+    }]
     ranked = sorted(rows, key=lambda r: -r[key])
-    cols = ["language", "script"] + [f"kappa_{t.name}" for t in tokenizers]
     headers = ["Language", "Script"] + [
-        t.name.replace("_", "\\_") for t in tokenizers
+        {"cl100k_base": "cl100k", "o200k_base": "o200k",
+         "llama3": "Llama 3", "qwen25": "Qwen 2.5",
+         "mistral": "Mistral"}.get(t.name, t.name.replace("_", "\\_"))
+        for t in show
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        "\\begin{tabular}{ll" + "c" * len(tokenizers) + "}",
+        "\\begin{tabular}{ll" + "c" * len(show) + "}",
         "\\toprule",
         " & ".join(headers) + " \\\\",
         "\\midrule",
     ]
     for row in ranked:
         cells = [row["language"], row["script"]]
-        for tok in tokenizers:
+        for tok in show:
             cells.append(f"{row[f'kappa_{tok.name}']:.2f}")
         lines.append(" & ".join(cells) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def write_figure(rows, path: Path):
+    import matplotlib.pyplot as plt
+
+    ranked = sorted(rows, key=lambda r: r["kappa_cl100k_base"])
+    names = [r["language"] for r in ranked]
+    k1 = [r["kappa_cl100k_base"] for r in ranked]
+    k2 = [r.get("kappa_o200k_base", 0) for r in ranked]
+    fig, ax = plt.subplots(figsize=(6.4, 7.2))
+    y = range(len(names))
+    ax.barh(list(y), k1, height=0.4, label="cl100k (GPT-4 class)", color="#1f4e79")
+    ax.barh([v + 0.4 for v in y], k2, height=0.4, label="o200k (GPT-4o class)", color="#c47b2b")
+    ax.axvline(1.0, color="black", linewidth=0.8)
+    ax.set_yticks([v + 0.2 for v in y], names, fontsize=7)
+    ax.set_xlabel("Tokens per aligned sentence relative to English")
+    ax.legend(frameon=False, fontsize=8, loc="lower right")
+    ax.set_xlim(0, max(k1) * 1.05)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=200)
+    fig.savefig(path.with_suffix(".pdf"))
+    plt.close()
 
 
 def write_macros(rows, tokenizers, path: Path):
@@ -264,6 +297,9 @@ def main():
     write_csv(rows, tokenizers, OUT / "kappa_by_language.csv")
     write_tex(rows, tokenizers, TABLES / "table_kappa.tex")
     write_macros(rows, tokenizers, ROOT / "generated" / "kappa_macros.tex")
+    figs = ROOT / "paper" / "figures"
+    if any(t.name == "o200k_base" for t in tokenizers):
+        write_figure(rows, figs / "fig_kappa.png")
     (OUT / "kappa_notes.txt").write_text("\n".join(notes) + "\n", encoding="utf-8")
     print("wrote", OUT / "kappa_by_language.csv")
     primary = tokenizers[0].name

@@ -140,6 +140,47 @@ def main():
     print("lowest country kappa:")
     for row in ranked[-8:]:
         print(f"  {row['iso2']}  {row['kappa']:.3f}  {row['top_language']}")
+    exporters = [
+        ("IN", "India"),
+        ("PH", "Philippines"),
+        ("BD", "Bangladesh"),
+        ("PK", "Pakistan"),
+        ("LK", "Sri Lanka"),
+        ("VN", "Vietnam"),
+        ("CN", "China"),
+        ("PL", "Poland"),
+        ("UA", "Ukraine"),
+        ("IE", "Ireland"),
+        ("IL", "Israel"),
+        ("EG", "Egypt"),
+        ("MA", "Morocco"),
+        ("BR", "Brazil"),
+        ("MX", "Mexico"),
+        ("JP", "Japan"),
+        ("DE", "Germany"),
+        ("US", "United States"),
+        ("GB", "United Kingdom"),
+        ("SG", "Singapore"),
+    ]
+    by = {r["iso2"]: r for r in rows}
+    tex = ROOT / "paper" / "tables" / "table_exporters.tex"
+    tex.parent.mkdir(parents=True, exist_ok=True)
+    lines = [
+        "\\begin{tabular}{lccc}",
+        "\\toprule",
+        "Country & Top mapped language & CLDR share covered & $\\kappa_i$ \\\\",
+        "\\midrule",
+    ]
+    for iso2, name in exporters:
+        r = by.get(iso2)
+        if not r:
+            continue
+        lines.append(
+            f"{name} & {r['top_language']} & {float(r['share_covered']):.0f}\\% & {float(r['kappa']):.2f} \\\\"
+        )
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    tex.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("wrote", tex)
 
 
 if __name__ == "__main__":

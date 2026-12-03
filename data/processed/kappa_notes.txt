@@ -1,0 +1,9 @@
+OK cl100k_base (cl100k_base)
+OK o200k_base (o200k_base)
+OK llama3 (unsloth/Llama-3.2-1B)
+OK qwen25 (Qwen/Qwen2.5-0.5B)
+OK mistral (mistralai/Mistral-7B-v0.3)
+SKIP gemma2 (google/gemma-2-2b): GatedRepoError: 401 Client Error. (Request ID: Root=1-6b10d341-7f5a660a6ccc341a4e24d06c;7ef60345-9403-4fd4-a246-0d3b745abe05)
+
+Cannot access gated repo for url https://huggingface.co/google/gemma-2-2b/resolve/main/tokenizer.json.
+Access to model google/gemma-2-2b is restricted. You must have access to it and be authenticated to access it. Please log in.

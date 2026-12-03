@@ -21,6 +21,7 @@ trade: venv
 coverage: countries trade
 
 paper:
+	@mkdir -p paper/generated && cp -f generated/*.tex paper/generated/
 	@cd paper && \
 	if command -v tectonic > /dev/null 2>&1; then \
 		tectonic --keep-intermediates --keep-logs main.tex; \

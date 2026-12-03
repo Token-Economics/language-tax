@@ -8,7 +8,14 @@
 *.fls
 *.fdb_latexmk
 *.synctex.gz
-paper/paper.pdf
+paper/main.pdf
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
 comment.cut
 dist/
 
