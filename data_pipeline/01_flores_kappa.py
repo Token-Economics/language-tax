@@ -50,7 +50,7 @@ TOKENIZER_SPECS = [
     (
         "gemma2",
         "hf_json",
-        "google/gemma-2-2b",
+        "unsloth/gemma-2-2b-it",
     ),
 ]
 
@@ -191,13 +191,15 @@ def write_tex(rows, tokenizers, path: Path):
         else f"kappa_{tokenizers[0].name}"
     )
     show = [t for t in tokenizers if t.name in {
-        "cl100k_base", "o200k_base", "llama3", "qwen25", "mistral"
+        "cl100k_base", "o200k_base", "llama3", "qwen25", "mistral", "gemma2"
     }]
     ranked = sorted(rows, key=lambda r: -r[key])
     headers = ["Language", "Script"] + [
         {"cl100k_base": "cl100k", "o200k_base": "o200k",
          "llama3": "Llama 3", "qwen25": "Qwen 2.5",
-         "mistral": "Mistral"}.get(t.name, t.name.replace("_", "\\_"))
+         "mistral": "Mistral", "gemma2": "Gemma 2"}.get(
+            t.name, t.name.replace("_", "\\_")
+        )
         for t in show
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -279,6 +281,12 @@ def write_macros(rows, tokenizers, path: Path):
     if "o200k_base" in tok_names:
         for lang, macro in [("Hindi", "KappaHindiO"), ("Burmese", "KappaBurmeseO")]:
             val = get(lang, "o200k_base")
+            if val is not None:
+                bits.append(f"\\newcommand{{\\{macro}}}{{{val:.2f}}}")
+    if "gemma2" in tok_names:
+        for lang, macro in [("Hindi", "KappaHindiG"), ("Burmese", "KappaBurmeseG"),
+                            ("Telugu", "KappaTeluguG")]:
+            val = get(lang, "gemma2")
             if val is not None:
                 bits.append(f"\\newcommand{{\\{macro}}}{{{val:.2f}}}")
     path.parent.mkdir(parents=True, exist_ok=True)

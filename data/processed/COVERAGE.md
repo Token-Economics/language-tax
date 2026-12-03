@@ -1,4 +1,4 @@
-# Coverage (written by the pipeline, 2 December 2026)
+# Coverage (written by the pipeline, 3 December 2026)
 
 ## Language tax
 - Languages with kappa: 40
@@ -6,12 +6,10 @@
 
 ## Services trade
 
-### OECD / BaTIS
-OECD probe https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_TIS@DF_TIS/all?startPeriod=2015&endPeriod=2024&format=jsondata -> HTTP 404
-OECD probe https://stats.oecd.org/SDMX-JSON/data/BATIS/all/all -> HTTP 404
-BaTIS was not downloaded. Manual step: OECD Data Explorer, Balanced International Trade in Services, EBOPS 2010, 2015 onward, save as data/raw/batis.csv.
+### OECD-WTO BaTIS
+BaTIS exporter-to-world (balanced, USD_EXC, ADJUSTMENT=B): 15400 observations, 200 exporters, 2015-2025, EBOPS SC=Transport, SD=Travel, SG=Financial services, SI=Telecom, computer, and information, SI2=Computer services, SJ=Other business services, SK=Personal, cultural, and recreational. UNIT_MULT=6 (values in million USD). This is not the bilateral gravity sample.
 
-### World Bank WDI (coverage check, not the gravity sample)
+### World Bank WDI (country-year totals)
 WDI TX.VAL.SERV.CD.WT (Commercial service exports, current USD (BPM6)): 2286 observations, 234 countries, 2015-2024
 WDI BX.GSR.CCIS.CD (ICT service exports, current USD): 2222 observations, 229 countries, 2015-2024
 WDI NY.GDP.PCAP.KD (GDP per capita, constant 2015 USD): 2553 observations, 256 countries, 2015-2024
@@ -19,16 +17,11 @@ WDI IT.NET.USER.ZS (Individuals using the Internet, percent of population): 2204
 
 ## Gravity sample status
 
-The main specification needs bilateral exporter-importer-sector-year
-exports at EBOPS 2010. That panel is **not** in this repository yet.
-WDI ICT service exports are a country-year total. They cannot identify
-a kappa x beta x Post triple difference.
+BaTIS exporter-to-world by EBOPS is in data/processed/batis_exporter_world.csv.
+The triple difference still needs the bilateral exporter-importer-sector-year
+panel. Do not quote a regression coefficient until that panel is loaded and
+data_pipeline/06_estimate.py has been run.
 
-Sectors that the paper will treat as high-beta once BaTIS is in:
-computer services (EBOPS SI3 / SI21), other business services
-(professional, BPO), telecommunications, and personal/cultural
-services that include translation. Low-beta placebos: transport,
-travel, construction, insurance, financial services.
-
-Do not quote a regression coefficient until `data/raw/batis.csv`
-exists and `data_pipeline/06_estimate.py` has been run.
+High-beta hypotheses (not scored): computer services SI2, other business
+SJ, telecom/computer/info SI, personal/cultural SK (translation).
+Low-beta placebos: transport SC, travel SD, financial SG.

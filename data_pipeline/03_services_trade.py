@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
-"""Probe services-trade sources and write a coverage note.
+"""Download WTO-OECD BaTIS (exporter-to-world) and WDI coverage.
 
-The gravity specification needs WTO-OECD BaTIS at EBOPS 2010.
-That file is not a stable anonymous CSV. This script:
-
-1. Tries the OECD SDMX REST API for BaTIS.
-2. If that fails, pulls World Bank WDI commercial-service exports
-   and ICT-service exports as a coverage check (not the estimation sample).
-3. Writes data/processed/COVERAGE.md. Never invents a trade flow.
+Gravity still needs the full bilateral panel. This script pulls a
+manageable OECD SDMX slice: balanced exports to the world by EBOPS
+category, 2015 onward. It never invents a flow.
 """
 
 from __future__ import annotations
@@ -17,18 +13,18 @@ import json
 import sys
 import urllib.error
 import urllib.request
-from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "processed"
 
-OECD_URLS = [
-    # OECD Data API v1-style guesses. Any 200 with SDMX JSON is a hit.
-    "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_TIS@DF_TIS/all?startPeriod=2015&endPeriod=2024&format=jsondata",
-    "https://stats.oecd.org/SDMX-JSON/data/BATIS/all/all",
-]
+BATIS_URL = (
+    "https://sdmx.oecd.org/public/rest/data/"
+    "OECD.SDD.TPS,DSD_BATIS@DF_BATIS/"
+    ".W.X.S.SI+SI2+SJ+SC+SD+SG+SK.A.USD_EXC.B"
+    "?startPeriod=2015&endPeriod=2025&format=csvfile"
+)
 
 WB_URL = (
     "https://api.worldbank.org/v2/country/all/indicator/{indicator}"
@@ -41,36 +37,87 @@ WB_INDICATORS = {
     "IT.NET.USER.ZS": "Individuals using the Internet, percent of population",
 }
 
+SERVICE_LABELS = {
+    "SI": "Telecom, computer, and information",
+    "SI2": "Computer services",
+    "SJ": "Other business services",
+    "SC": "Transport",
+    "SD": "Travel",
+    "SG": "Financial services",
+    "SK": "Personal, cultural, and recreational",
+}
 
-def get(url: str, timeout: int = 60):
+
+def get(url: str, timeout: int = 180):
     req = urllib.request.Request(url, headers={"User-Agent": "language-tax/0.1"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.status, resp.read()
 
 
-def try_oecd() -> str:
-    notes = []
+def pull_batis() -> str:
     RAW.mkdir(parents=True, exist_ok=True)
-    for url in OECD_URLS:
-        try:
-            status, body = get(url)
-            dest = RAW / "oecd_probe.bin"
-            dest.write_bytes(body[:2000])
-            notes.append(f"OECD probe {url} -> HTTP {status}, {len(body)} bytes")
-            if status == 200 and len(body) > 500 and b"error" not in body[:200].lower():
-                (RAW / "oecd_batis_or_tis.json").write_bytes(body)
-                notes.append("Saved OECD payload to data/raw/oecd_batis_or_tis.json")
-                return "\n".join(notes)
-        except urllib.error.HTTPError as exc:
-            notes.append(f"OECD probe {url} -> HTTP {exc.code}")
-        except Exception as exc:
-            notes.append(f"OECD probe {url} -> {type(exc).__name__}: {exc}")
-    notes.append(
-        "BaTIS was not downloaded. Manual step: OECD Data Explorer, "
-        "Balanced International Trade in Services, EBOPS 2010, 2015 onward, "
-        "save as data/raw/batis.csv."
+    dest = RAW / "batis_exporter_world.csv"
+    try:
+        status, body = get(BATIS_URL, timeout=180)
+    except urllib.error.HTTPError as exc:
+        return f"BaTIS SDMX HTTP {exc.code}: {BATIS_URL}"
+    except Exception as exc:
+        return f"BaTIS SDMX {type(exc).__name__}: {exc}"
+    dest.write_bytes(body)
+    text = body.decode("utf-8", errors="replace")
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if len(lines) < 2 or "OBS_VALUE" not in lines[0]:
+        return f"BaTIS SDMX HTTP {status}, unexpected payload ({len(body)} bytes)"
+    OUT.mkdir(parents=True, exist_ok=True)
+    n = 0
+    years = set()
+    exporters = set()
+    services = set()
+    out_path = OUT / "batis_exporter_world.csv"
+    with out_path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(
+            f,
+            fieldnames=["iso3", "year", "ebops", "value_mn_usd", "obs_status"],
+        )
+        w.writeheader()
+        reader = csv.DictReader(lines)
+        for row in reader:
+            iso = (row.get("REF_AREA") or "").strip()
+            if len(iso) != 3:
+                continue
+            try:
+                year = int(row["TIME_PERIOD"])
+                val = float(row["OBS_VALUE"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            ebops = row.get("SERVICE") or ""
+            w.writerow(
+                {
+                    "iso3": iso,
+                    "year": year,
+                    "ebops": ebops,
+                    "value_mn_usd": val,
+                    "obs_status": row.get("OBS_STATUS") or "",
+                }
+            )
+            n += 1
+            years.add(year)
+            exporters.add(iso)
+            services.add(ebops)
+    if n == 0:
+        return (
+            f"BaTIS SDMX HTTP {status}, {len(body)} bytes, no country rows. "
+            "Kept data/raw/batis_exporter_world.csv."
+        )
+    y0, y1 = min(years), max(years)
+    labels = ", ".join(f"{c}={SERVICE_LABELS.get(c, c)}" for c in sorted(services))
+    return (
+        f"BaTIS exporter-to-world (balanced, USD_EXC, ADJUSTMENT=B): "
+        f"{n} observations, {len(exporters)} exporters, "
+        f"{y0}-{y1}, EBOPS {labels}. "
+        f"UNIT_MULT=6 (values in million USD). "
+        f"This is not the bilateral gravity sample."
     )
-    return "\n".join(notes)
 
 
 def pull_wdi() -> tuple[str, dict]:
@@ -107,7 +154,6 @@ def pull_wdi() -> tuple[str, dict]:
                 f"WDI {code} ({label}): {len(rows)} observations, "
                 f"{len(countries)} countries, {years[0]}-{years[-1]}"
             )
-            # Flatten a CSV for inspection.
             csv_path = OUT / f"wdi_{code}.csv"
             OUT.mkdir(parents=True, exist_ok=True)
             with csv_path.open("w", encoding="utf-8", newline="") as f:
@@ -133,7 +179,7 @@ def pull_wdi() -> tuple[str, dict]:
     return "\n".join(notes), coverage
 
 
-def write_coverage(oecd_note: str, wdi_note: str, coverage: dict):
+def write_coverage(batis_note: str, wdi_note: str, coverage: dict):
     kappa_langs = 0
     kappa_path = OUT / "kappa_by_language.csv"
     if kappa_path.exists():
@@ -148,7 +194,7 @@ def write_coverage(oecd_note: str, wdi_note: str, coverage: dict):
     serv = coverage.get("TX.VAL.SERV.CD.WT", {})
     ict = coverage.get("BX.GSR.CCIS.CD", {})
     lines = [
-        "# Coverage (written by the pipeline, 2 December 2026)",
+        "# Coverage (written by the pipeline, 3 December 2026)",
         "",
         "## Language tax",
         f"- Languages with kappa: {kappa_langs}",
@@ -156,27 +202,22 @@ def write_coverage(oecd_note: str, wdi_note: str, coverage: dict):
         "",
         "## Services trade",
         "",
-        "### OECD / BaTIS",
-        oecd_note,
+        "### OECD-WTO BaTIS",
+        batis_note,
         "",
-        "### World Bank WDI (coverage check, not the gravity sample)",
+        "### World Bank WDI (country-year totals)",
         wdi_note,
         "",
         "## Gravity sample status",
         "",
-        "The main specification needs bilateral exporter-importer-sector-year",
-        "exports at EBOPS 2010. That panel is **not** in this repository yet.",
-        "WDI ICT service exports are a country-year total. They cannot identify",
-        "a kappa x beta x Post triple difference.",
+        "BaTIS exporter-to-world by EBOPS is in data/processed/batis_exporter_world.csv.",
+        "The triple difference still needs the bilateral exporter-importer-sector-year",
+        "panel. Do not quote a regression coefficient until that panel is loaded and",
+        "data_pipeline/06_estimate.py has been run.",
         "",
-        "Sectors that the paper will treat as high-beta once BaTIS is in:",
-        "computer services (EBOPS SI3 / SI21), other business services",
-        "(professional, BPO), telecommunications, and personal/cultural",
-        "services that include translation. Low-beta placebos: transport,",
-        "travel, construction, insurance, financial services.",
-        "",
-        "Do not quote a regression coefficient until `data/raw/batis.csv`",
-        "exists and `data_pipeline/06_estimate.py` has been run.",
+        "High-beta hypotheses (not scored): computer services SI2, other business",
+        "SJ, telecom/computer/info SI, personal/cultural SK (translation).",
+        "Low-beta placebos: transport SC, travel SD, financial SG.",
     ]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "COVERAGE.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -184,11 +225,11 @@ def write_coverage(oecd_note: str, wdi_note: str, coverage: dict):
 
 
 def main():
-    oecd_note = try_oecd()
-    print(oecd_note)
+    batis_note = pull_batis()
+    print(batis_note)
     wdi_note, coverage = pull_wdi()
     print(wdi_note)
-    write_coverage(oecd_note, wdi_note, coverage)
+    write_coverage(batis_note, wdi_note, coverage)
 
 
 if __name__ == "__main__":

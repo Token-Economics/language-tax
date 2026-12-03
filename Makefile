@@ -18,7 +18,10 @@ countries: kappa
 trade: venv
 	$(BIN)/python data_pipeline/03_services_trade.py
 
-coverage: countries trade
+descriptive: countries trade
+	$(BIN)/python data_pipeline/05_descriptive.py
+
+coverage: descriptive
 
 paper:
 	@mkdir -p paper/generated && cp -f generated/*.tex paper/generated/

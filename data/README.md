@@ -30,7 +30,7 @@ Tokenizers (all counted on the same 997 sentences):
 | Llama 3 | Hugging Face `tokenizer.json` from `unsloth/Llama-3.2-1B` | Llama 3 Community License |
 | Qwen 2.5 | Hugging Face `Qwen/Qwen2.5-0.5B` tokenizer | Apache-2.0 / Tongyi Qianwen |
 | Mistral | Hugging Face `mistralai/Mistral-7B-v0.3` tokenizer if public; otherwise skipped | Apache-2.0 |
-| Gemma 2 | Hugging Face `google/gemma-2-2b` tokenizer if ungated; otherwise skipped | Gemma license |
+| Gemma 2 | Hugging Face `unsloth/gemma-2-2b-it` (public copy of Google's tokenizer.json) | Gemma license |
 
 Kappa for language ell is mean tokens(ell) / mean tokens(English) on the
 aligned FLORES-200 `dev` sentences. English is 1 by construction.
@@ -52,17 +52,15 @@ aligned FLORES-200 `dev` sentences. English is 1 by construction.
 
 Preferred: WTO-OECD Balanced Trade in Services (BaTIS), EBOPS 2010.
 - Page: https://www.oecd.org/en/data/datasets/balanced-international-trade-in-services-batis.html
-- The OECD SDMX endpoint is probed by `data_pipeline/03_services_trade.py`.
-- If the probe fails, the script tries World Bank WDI commercial-service
-  exports (`TX.VAL.SERV.CD.WT`) and ICT-service exports
-  (`BX.GSR.CCIS.CD`) as a coverage check only. Those series are not a
-  substitute for EBOPS in the gravity specification.
-
-Manual fallback if both fail:
-1. Download BaTIS from the OECD Data Explorer (EBOPS 2010, 2015 onward).
-2. Save as `data/raw/batis.csv` with columns
-   `exporter,importer,year,ebops,value_usd`.
-3. Re-run `python data_pipeline/03_services_trade.py`.
+- SDMX (working on 3 December 2026):
+  `https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_BATIS@DF_BATIS/.W.X.S.SI+SI2+SJ+SC+SD+SG+SK.A.USD_EXC.B?startPeriod=2015&endPeriod=2025&format=csvfile`
+- What we store: exporter-to-world balanced exports (`ADJUSTMENT=B`),
+  million USD (`UNIT_MULT=6`), 2015-2025, in
+  `data/processed/batis_exporter_world.csv`. This is coverage, not the
+  bilateral gravity cube.
+- Full bilateral download is still a manual step: OECD Data Explorer or
+  WTO bulk zip, save as `data/raw/batis.csv` with
+  `exporter,importer,year,ebops,value_usd`.
 
 UNCTAD Stat services by EBOPS:
 https://unctadstat.unctad.org/datacentre/
