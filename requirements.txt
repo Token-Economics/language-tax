@@ -1,0 +1,7 @@
+tiktoken>=0.8.0
+tokenizers>=0.20.0
+huggingface_hub>=0.26.0
+pandas>=2.2.0
+numpy>=1.26.0
+requests>=2.32.0
+matplotlib>=3.9.0

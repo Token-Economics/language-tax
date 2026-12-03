@@ -1,0 +1,24 @@
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+paper/paper.pdf
+comment.cut
+dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Large raw downloads
+data/raw/flores200_dataset/
+data/raw/flores200_dataset.tar.gz
+data/raw/tokenizers/
+*.tar.gz

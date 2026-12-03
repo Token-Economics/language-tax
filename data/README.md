@@ -1,0 +1,93 @@
+# Data sources
+
+Access date for every live pull: 2 December 2026.
+Do not invent numbers. If a script cannot download a file, it writes a
+manual-download note under `data/processed/` and exits that step with a
+non-zero code.
+
+## 1. FLORES-200 (language tax)
+
+- Source: Facebook AI Research, FLORES-200 parallel evaluation set.
+- Files: `https://dl.fbaipublicfiles.com/flores200/flores200_dataset.tar.gz`
+- Paper: NLLB Team, "No Language Left Behind", TMLR 2022,
+  https://arxiv.org/abs/2207.04672
+- License: CC-BY-SA 4.0 (see the tarball README).
+- What we use: `dev` split, 997 aligned sentences per language.
+- Local path after `make kappa`: `data/raw/flores200_dataset/`.
+- Output: `data/processed/kappa_by_language.csv`,
+  `paper/tables/table_kappa.tex`.
+
+Tokenizers (all counted on the same 997 sentences):
+
+| Tokenizer | How obtained | License note |
+| --- | --- | --- |
+| OpenAI `cl100k_base` | `tiktoken` | GPT-4 / GPT-3.5 class |
+| OpenAI `o200k_base` | `tiktoken` | GPT-4o class (2024) |
+| Llama 3 | Hugging Face `tokenizer.json` from `unsloth/Llama-3.2-1B` | Llama 3 Community License |
+| Qwen 2.5 | Hugging Face `Qwen/Qwen2.5-0.5B` tokenizer | Apache-2.0 / Tongyi Qianwen |
+| Mistral | Hugging Face `mistralai/Mistral-7B-v0.3` tokenizer if public; otherwise skipped | Apache-2.0 |
+| Gemma 2 | Hugging Face `google/gemma-2-2b` tokenizer if ungated; otherwise skipped | Gemma license |
+
+Kappa for language ell is mean tokens(ell) / mean tokens(English) on the
+aligned FLORES-200 `dev` sentences. English is 1 by construction.
+
+## 2. Country to language
+
+- Unicode CLDR supplemental territory info:
+  `https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/territoryInfo.json`
+- License: Unicode License (https://www.unicode.org/license.txt)
+- Official-language population shares from CLDR `languagePopulation`.
+- Country kappa is the population-share weighted average of language
+  kappas, with English as the residual if shares do not sum to one.
+- CEPII language / GeoDist files are not pulled automatically (they
+  require a click-through). Manual URL:
+  http://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=6
+- Output: `data/processed/country_kappa.csv` if CLDR and kappa both exist.
+
+## 3. Services trade
+
+Preferred: WTO-OECD Balanced Trade in Services (BaTIS), EBOPS 2010.
+- Page: https://www.oecd.org/en/data/datasets/balanced-international-trade-in-services-batis.html
+- The OECD SDMX endpoint is probed by `data_pipeline/03_services_trade.py`.
+- If the probe fails, the script tries World Bank WDI commercial-service
+  exports (`TX.VAL.SERV.CD.WT`) and ICT-service exports
+  (`BX.GSR.CCIS.CD`) as a coverage check only. Those series are not a
+  substitute for EBOPS in the gravity specification.
+
+Manual fallback if both fail:
+1. Download BaTIS from the OECD Data Explorer (EBOPS 2010, 2015 onward).
+2. Save as `data/raw/batis.csv` with columns
+   `exporter,importer,year,ebops,value_usd`.
+3. Re-run `python data_pipeline/03_services_trade.py`.
+
+UNCTAD Stat services by EBOPS:
+https://unctadstat.unctad.org/datacentre/
+
+## 4. Token intensity by sector (not yet downloaded)
+
+- Eloundou, Manning, Mishkin, Rock, "GPTs are GPTs", Science 384(6702),
+  2024. Occupation exposure scores need the paper's replication files.
+  Science: https://doi.org/10.1126/science.adj0998
+- Anthropic Economic Index: https://www.anthropic.com/economic-index
+  Country and occupation usage, if released as a table, go in
+  `data/raw/anthropic_index/`.
+- O*NET task statements: https://www.onetcenter.org/database.html
+- Until those files sit in `data/raw/`, beta_s is not estimated. The
+  paper marks sector intensity as [RESULT PENDING].
+
+## 5. Controls (not all automatic)
+
+| Series | Source | Auto? |
+| --- | --- | --- |
+| GDP per capita | World Bank NY.GDP.PCAP.KD | yes, if API up |
+| Wages | ILOSTAT | no, manual |
+| Internet users | World Bank IT.NET.USER.ZS (ITU) | yes, if API up |
+| EF English Proficiency Index | https://www.ef.com/wwen/epi/ | no, manual, check license |
+| CEPII GeoDist | CEPII, click-through | no |
+| Microsoft AI diffusion | Microsoft AI Economy Institute, if public | no |
+| Anthropic country usage | Economic Index | no |
+
+## What this repo has actually built
+
+See `data/processed/COVERAGE.md`, written by the pipeline. That file is
+the only coverage claim the paper is allowed to quote.
