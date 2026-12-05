@@ -47,6 +47,19 @@ LANGS = [
     ("khm_Khmr", "Khmer", "km", "Khmer"),
     ("amh_Ethi", "Amharic", "am", "Ethiopic"),
     ("npi_Deva", "Nepali", "ne", "Devanagari"),
+    ("swe_Latn", "Swedish", "sv", "Latin"),
+    ("dan_Latn", "Danish", "da", "Latin"),
+    ("nob_Latn", "Norwegian", "nb", "Latin"),
+    ("fin_Latn", "Finnish", "fi", "Latin"),
+    ("hun_Latn", "Hungarian", "hu", "Latin"),
+    ("slk_Latn", "Slovak", "sk", "Latin"),
+    ("bul_Cyrl", "Bulgarian", "bg", "Cyrillic"),
+    ("hrv_Latn", "Croatian", "hr", "Latin"),
+    ("srp_Cyrl", "Serbian", "sr", "Cyrillic"),
+    ("als_Latn", "Albanian", "sq", "Latin"),
+    ("zsm_Latn", "Malay", "ms", "Latin"),
+    ("sin_Sinh", "Sinhala", "si", "Sinhala"),
+    ("kat_Geor", "Georgian", "ka", "Georgian"),
 ]
 
 ENGLISH = "eng_Latn"

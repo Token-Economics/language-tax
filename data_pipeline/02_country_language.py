@@ -32,9 +32,14 @@ ISO_ALIAS = {
     "zh_Hans": "zh",
     "ar": "ar",
     "fa": "fa",
-    "ms": "id",  # Malay mapped to Indonesian kappa if Malay missing
+    "ms": "ms",
     "fil": "tl",
     "tl": "tl",
+    "nb": "nb",
+    "nn": "nb",
+    "no": "nb",
+    "sq": "sq",
+    "sr": "sr",
 }
 
 

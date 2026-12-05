@@ -10,33 +10,41 @@ Companion measurement paper: [Tokens as a Utility](https://osf.io/preprints/soca
 
 ## Claim in one line
 
-Tokenizers bill some languages more than English for the same sentence. On FLORES-200 and OpenAI `cl100k`, Burmese is 11.66 times English and Hindi is 4.79 times. Whether that tax moved digital-service exports after ChatGPT (30 November 2022) is the research question. It is not estimated in this draft. BaTIS exporter-to-world coverage is in the repo. The bilateral gravity panel is not.
+Tokenizers bill some languages more than English for the same sentence. On FLORES-200 and OpenAI `cl100k`, Burmese is 11.66 times English and Hindi is 4.79 times. On WTO-OECD BaTIS exporter-to-world flows (15,015 observations, 195 exporters, 2015-2025), PPML puts the triple-difference coefficient at -0.044 (0.052): negative, as theory predicts, and not distinguishable from zero. Destination-language bilateral PPML without pair-sector effects is -0.535 (0.087); OLS with those effects is +0.035 (0.005).
 
-## What we measured (3 December 2026)
+## What we measured (4 December 2026)
 
 | Object | Result |
 | --- | --- |
-| Languages | 40, 997 aligned FLORES-200 `dev` sentences |
+| Languages | 53, 997 aligned FLORES-200 `dev` sentences |
 | Tokenizers | `cl100k`, `o200k`, Llama 3, Qwen 2.5, Mistral, Gemma 2 |
 | Highest `cl100k` $\kappa$ | Burmese 11.66, Malayalam 8.95, Khmer 8.92, Kannada 8.89, Telugu 8.35 |
 | Hindi | 4.79 on `cl100k`, 1.58 on `o200k`, 1.83 on Gemma 2 |
-| Country index | 244 CLDR territories. India 5.05, Bangladesh 5.10, Philippines 1.52, Ireland 1.07 |
+| Country index | 251 CLDR territories. India 5.05, Bangladesh 5.10, Philippines 1.52, Ireland 1.07, Sweden 1.31 |
 | WDI commercial services | country-year coverage, 2015-2024 |
 | WDI ICT services | country-year coverage, 2015-2024 |
-| BaTIS exporter-to-world | 15,400 observations, 200 exporters, 2015-2025, seven EBOPS categories |
-| Gravity coefficient | not estimated. Bilateral panel not loaded |
+| BaTIS exporter-to-world | 15,400 raw rows (15,015 after $\kappa$ merge), 195 exporters, 2015-2025, seven EBOPS categories |
+| BaTIS bilateral | 2,912,910 cells, 195 exporters, 195 importers |
+| Sector $\beta$ | pre-declared binary plus Eloundou occupation weights |
+| World PPML | $-0.044$ $(0.052)$, $n=15{,}015$ |
+| World OLS | $+0.080$ $(0.048)$ |
+| Bilateral $\kappa_{ij}$ PPML (no pair FE) | $-0.535$ $(0.087)$, $n=2{,}912{,}910$ |
+| Bilateral $\kappa_{ij}$ OLS (pair-sector FE) | $+0.035$ $(0.005)$ |
 
 ## Reproduce
 
 ```bash
 make kappa       # FLORES-200 + tokenizers -> kappa table
 make countries   # CLDR-weighted country kappa
-make trade       # OECD probe + World Bank WDI coverage
-make paper       # latexmk or texlive docker
+make trade       # OECD BaTIS exporter-world + World Bank WDI
+make bilateral   # OECD BaTIS bilateral cube (large)
+make beta        # Eloundou occupation scores -> EBOPS
+make estimate    # PPML / OLS triple difference
+make paper       # latexmk, tectonic, or texlive docker
 make all
 ```
 
-Python 3.12+ with `requirements.txt`. No fabricated trade results: `data_pipeline/06_estimate.py` exits if `data/raw/batis.csv` is missing.
+Python 3.12+ with `requirements.txt`. `data_pipeline/06_estimate.py` exits if the exporter-world BaTIS file is missing. It does not invent a coefficient.
 
 ## Repo layout
 
@@ -51,4 +59,4 @@ Python 3.12+ with `requirements.txt`. No fabricated trade results: `data_pipelin
 
 ## Manual downloads still needed
 
-Bilateral BaTIS cube, Eloundou et al. occupation scores, Anthropic Economic Index tables, O*NET, ILO wages, EF EPI, CEPII GeoDist. Instructions in `data/README.md`.
+Anthropic Economic Index tables, O*NET, ILO wages, EF EPI, CEPII GeoDist. Instructions in `data/README.md`.

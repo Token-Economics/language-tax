@@ -56,26 +56,27 @@ Preferred: WTO-OECD Balanced Trade in Services (BaTIS), EBOPS 2010.
   `https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_BATIS@DF_BATIS/.W.X.S.SI+SI2+SJ+SC+SD+SG+SK.A.USD_EXC.B?startPeriod=2015&endPeriod=2025&format=csvfile`
 - What we store: exporter-to-world balanced exports (`ADJUSTMENT=B`),
   million USD (`UNIT_MULT=6`), 2015-2025, in
-  `data/processed/batis_exporter_world.csv`. This is coverage, not the
-  bilateral gravity cube.
-- Full bilateral download is still a manual step: OECD Data Explorer or
-  WTO bulk zip, save as `data/raw/batis.csv` with
-  `exporter,importer,year,ebops,value_usd`.
+  `data/processed/batis_exporter_world.csv`.
+- Bilateral cube: `data_pipeline/03b_batis_bilateral.py` pulls year by
+  year into `data/processed/batis_bilateral.csv` (about 3.08 million
+  rows, 2015-2025, seven EBOPS groups).
 
 UNCTAD Stat services by EBOPS:
 https://unctadstat.unctad.org/datacentre/
 
-## 4. Token intensity by sector (not yet downloaded)
+## 4. Token intensity by sector
 
 - Eloundou, Manning, Mishkin, Rock, "GPTs are GPTs", Science 384(6702),
-  2024. Occupation exposure scores need the paper's replication files.
-  Science: https://doi.org/10.1126/science.adj0998
+  2024. Occupation file: `data/raw/eloundou_occ_level.csv` from the
+  `openai/GPTs-are-GPTs` replication. Science:
+  https://doi.org/10.1126/science.adj0998
+- Mapped to EBOPS in `data_pipeline/04_sector_beta.py`. Binary high/low
+  is pre-declared. Eloundou `human_rating_beta` averages are a robustness
+  weight. Output: `data/processed/sector_beta.csv`.
 - Anthropic Economic Index: https://www.anthropic.com/economic-index
   Country and occupation usage, if released as a table, go in
   `data/raw/anthropic_index/`.
 - O*NET task statements: https://www.onetcenter.org/database.html
-- Until those files sit in `data/raw/`, beta_s is not estimated. The
-  paper marks sector intensity as [RESULT PENDING].
 
 ## 5. Controls (not all automatic)
 

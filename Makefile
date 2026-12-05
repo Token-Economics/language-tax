@@ -1,4 +1,4 @@
-.PHONY: venv kappa countries trade coverage paper all clean
+.PHONY: venv kappa countries trade coverage estimate paper all clean
 
 PY ?= python3
 VENV = .venv
@@ -18,10 +18,19 @@ countries: kappa
 trade: venv
 	$(BIN)/python data_pipeline/03_services_trade.py
 
+bilateral: venv
+	$(BIN)/python data_pipeline/03b_batis_bilateral.py
+
+beta: venv
+	$(BIN)/python data_pipeline/04_sector_beta.py
+
 descriptive: countries trade
 	$(BIN)/python data_pipeline/05_descriptive.py
 
 coverage: descriptive
+
+estimate: venv
+	$(BIN)/python data_pipeline/06_estimate.py
 
 paper:
 	@mkdir -p paper/generated && cp -f generated/*.tex paper/generated/
@@ -36,7 +45,7 @@ paper:
 	fi
 	@test -f paper/main.pdf && cp -f paper/main.pdf language-tax.pdf
 
-all: coverage paper
+all: coverage estimate paper
 
 clean:
 	rm -f paper/main.aux paper/main.bbl paper/main.blg paper/main.log

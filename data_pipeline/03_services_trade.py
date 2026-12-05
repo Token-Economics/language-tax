@@ -211,13 +211,14 @@ def write_coverage(batis_note: str, wdi_note: str, coverage: dict):
         "## Gravity sample status",
         "",
         "BaTIS exporter-to-world by EBOPS is in data/processed/batis_exporter_world.csv.",
-        "The triple difference still needs the bilateral exporter-importer-sector-year",
-        "panel. Do not quote a regression coefficient until that panel is loaded and",
-        "data_pipeline/06_estimate.py has been run.",
+        "Bilateral cube is in data/processed/batis_bilateral.csv after 03b_batis_bilateral.py.",
+        "Coefficients live in generated/estimate_macros.tex after 06_estimate.py.",
+        "Do not invent a coefficient if that file is missing.",
         "",
-        "High-beta hypotheses (not scored): computer services SI2, other business",
-        "SJ, telecom/computer/info SI, personal/cultural SK (translation).",
+        "High-beta binary: computer services SI2, other business SJ,",
+        "telecom/computer/info SI, personal/cultural SK.",
         "Low-beta placebos: transport SC, travel SD, financial SG.",
+        "Eloundou occupation weights: data/processed/sector_beta.csv.",
     ]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "COVERAGE.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

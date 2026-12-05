@@ -5,3 +5,5 @@ pandas>=2.2.0
 numpy>=1.26.0
 requests>=2.32.0
 matplotlib>=3.9.0
+pyfixest>=0.28.0
+pycountry>=24.0.0

@@ -1,31 +1,89 @@
 #!/usr/bin/env python3
-"""Token intensity beta_s. Stops if source files are missing."""
+"""Map Eloundou occupation exposure to EBOPS sectors.
 
+Main spec uses a pre-declared binary high/low classification.
+Eloundou human_rating_beta averages by SOC major group are a robustness
+weight, not a substitute for the binary.
+"""
+
+from __future__ import annotations
+
+import csv
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTE = ROOT / "data" / "processed" / "beta_status.txt"
-TEXT = """beta_s is not estimated.
+RAW = ROOT / "data" / "raw"
+OUT = ROOT / "data" / "processed"
 
-Need one of:
-  data/raw/eloundou_occupation_scores.csv
-    from Eloundou, Manning, Mishkin, Rock, Science 2024 replication files
-    https://doi.org/10.1126/science.adj0998
-  data/raw/anthropic_economic_index/
-    https://www.anthropic.com/economic-index
-  data/raw/onet/Task.txt
-    https://www.onetcenter.org/database.html
+# Pre-declared. High-beta: language-heavy digital services.
+# Low-beta: transport, travel, finance as placebos.
+BINARY = {
+    "SI2": 1,  # computer services
+    "SI": 1,   # telecom, computer, information
+    "SJ": 1,   # other business (BPO, professional)
+    "SK": 1,   # personal/cultural (includes translation)
+    "SC": 0,   # transport
+    "SD": 0,   # travel
+    "SG": 0,   # financial services
+}
 
-Then map EBOPS categories to SOC occupations and take the employment-weighted
-mean exposure as beta_s. Until those files exist, do not fill a number.
-"""
+# Closest SOC major group(s) for the Eloundou robustness weight.
+SOC_TO_EBOPS = {
+    "15": ["SI2", "SI"],          # computer and mathematical
+    "13": ["SJ", "SG"],           # business and financial
+    "23": ["SJ"],                 # legal
+    "27": ["SK", "SI"],           # arts / media / some info
+    "43": ["SJ"],                 # office and admin (BPO)
+    "53": ["SC"],                 # transportation
+    "39": ["SD", "SK"],           # personal care / service
+    "35": ["SD"],                 # food (travel complement)
+    "41": ["SJ"],                 # sales
+}
 
 
 def main():
-    NOTE.parent.mkdir(parents=True, exist_ok=True)
-    NOTE.write_text(TEXT)
-    print(TEXT)
-    raise SystemExit(2)
+    path = RAW / "eloundou_occ_level.csv"
+    if not path.exists():
+        raise SystemExit(f"missing {path}")
+    soc_vals = defaultdict(list)
+    with path.open(encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            code = (row.get("O*NET-SOC Code") or "")[:2]
+            try:
+                b = float(row["human_rating_beta"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            soc_vals[code].append(b)
+    soc_mean = {k: sum(v) / len(v) for k, v in soc_vals.items() if v}
+
+    ebops_vals = defaultdict(list)
+    for soc, sectors in SOC_TO_EBOPS.items():
+        if soc not in soc_mean:
+            continue
+        for s in sectors:
+            ebops_vals[s].append(soc_mean[soc])
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    dest = OUT / "sector_beta.csv"
+    with dest.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(
+            f, fieldnames=["ebops", "high_beta", "eloundou_beta", "n_soc_groups"]
+        )
+        w.writeheader()
+        for ebops, high in BINARY.items():
+            vals = ebops_vals.get(ebops, [])
+            w.writerow(
+                {
+                    "ebops": ebops,
+                    "high_beta": high,
+                    "eloundou_beta": (sum(vals) / len(vals)) if vals else "",
+                    "n_soc_groups": len(vals),
+                }
+            )
+    print("wrote", dest)
+    for row in dest.read_text(encoding="utf-8").splitlines():
+        print(" ", row)
 
 
 if __name__ == "__main__":
