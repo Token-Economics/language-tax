@@ -2,9 +2,11 @@
 
 Working paper from [Token Economics](https://github.com/Token-Economics).
 
-**Paper:** [language-tax.pdf](language-tax.pdf) after `make paper` · ACM `sigconf` `nonacm` · December 2026
+**Paper:** [language-tax.pdf](language-tax.pdf) after `make paper` · [arxiv.zip](arxiv.zip) after `make arxiv` · ACM `sigconf` `nonacm` · December 2026
 
 **Authors:** Parag Paul (RigAi / Token Economics), Saurabh Sarkar (Chicory AI / Token Economics)
+
+Scholar: [Parag Paul](https://scholar.google.com/citations?user=RllyRPoAAAAJ&hl=en)
 
 Companion measurement paper: [Tokens as a Utility](https://osf.io/preprints/socarxiv/6jnq2_v1) (SocArXiv, 1 December 2026).
 
@@ -42,6 +44,7 @@ make beta        # Eloundou occupation scores -> EBOPS
 make estimate    # PPML / OLS triple difference, including SI2 event study
 make extra       # sector-by-sector, placebos, drop parent SI
 make paper       # latexmk, tectonic, or texlive docker
+make arxiv       # arxiv.zip (also rebuilds the PDF)
 make all
 ```
 

@@ -1,4 +1,4 @@
-.PHONY: venv kappa countries trade coverage estimate paper all clean
+.PHONY: venv kappa countries trade coverage estimate extra paper arxiv all clean
 
 PY ?= python3
 VENV = .venv
@@ -48,7 +48,38 @@ paper:
 	fi
 	@test -f paper/main.pdf && cp -f paper/main.pdf language-tax.pdf
 
-all: coverage estimate extra paper
+arxiv: paper
+	@test -f paper/main.bbl || { echo "paper/main.bbl missing; arXiv needs the compiled bibliography."; exit 1; }
+	@rm -rf dist/arxiv-src arxiv.zip
+	@mkdir -p dist/arxiv-src/generated dist/arxiv-src/tables dist/arxiv-src/figures
+	@cp paper/main.tex paper/main.bbl paper/references.bib paper/acmart.cls paper/ACM-Reference-Format.bst dist/arxiv-src/
+	@cp paper/generated/*.tex dist/arxiv-src/generated/
+	@cp paper/tables/*.tex dist/arxiv-src/tables/
+	@cp paper/figures/*.pdf dist/arxiv-src/figures/
+	@printf '%s\n' \
+	  '{' \
+	  '  "process": { "compiler": "pdflatex" },' \
+	  '  "sources": [' \
+	  '    { "filename": "main.tex", "usage": "toplevel" }' \
+	  '  ]' \
+	  '}' \
+	  > dist/arxiv-src/00README.json
+	@printf '%s\n' \
+	  'arXiv source bundle for:' \
+	  '  The Language Tax and Comparative Advantage in Digital Services' \
+	  '' \
+	  'Primary category: econ.GN. Cross-list: econ.EM, cs.CL.' \
+	  'Primary file: main.tex (pdflatex; see 00README.json)' \
+	  'Bibliography: main.bbl (required; the name must match main.tex)' \
+	  'Document class: acmart sigconf, nonacm. This upload is a' \
+	  'preprint. It is not a conference submission.' \
+	  'Upload the full zip. Stripping main.bbl yields undefined citations.' \
+	  > dist/arxiv-src/00README.txt
+	@cd dist/arxiv-src && zip -9 -r ../../arxiv.zip .
+	@unzip -l arxiv.zip | tail -n 20
+	@ls -lh arxiv.zip language-tax.pdf
+
+all: coverage estimate extra paper arxiv
 
 clean:
 	rm -f paper/main.aux paper/main.bbl paper/main.blg paper/main.log
