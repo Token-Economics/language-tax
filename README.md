@@ -10,7 +10,7 @@ Companion measurement paper: [Tokens as a Utility](https://osf.io/preprints/soca
 
 ## Claim in one line
 
-Tokenizers bill some languages more than English for the same sentence. On FLORES-200 and OpenAI `cl100k`, Burmese is 11.66 times English and Hindi is 4.79 times. On WTO-OECD BaTIS exporter-to-world flows (15,015 observations, 195 exporters, 2015-2025), PPML puts the triple-difference coefficient at -0.044 (0.052): negative, as theory predicts, and not distinguishable from zero. Destination-language bilateral PPML without pair-sector effects is -0.535 (0.087); OLS with those effects is +0.035 (0.005).
+Tokenizers bill some languages more than English for the same sentence. On FLORES-200 and OpenAI `cl100k`, Burmese is 11.66 times English and Hindi is 4.79 times. Hindi's unit-cost increase at a 30 percent token share is about 60 percent; the inverse trade-weight term at $\theta=4$ is 556 percent. The trade test is exploratory: pooled PPML is -0.044 (0.052). Computer services (SI2) are associated with -0.121 (0.042); a 2018-2019 placebo is already -0.083 (0.049).
 
 ## What we measured (4 December 2026)
 
@@ -39,7 +39,8 @@ make countries   # CLDR-weighted country kappa
 make trade       # OECD BaTIS exporter-world + World Bank WDI
 make bilateral   # OECD BaTIS bilateral cube (large)
 make beta        # Eloundou occupation scores -> EBOPS
-make estimate    # PPML / OLS triple difference
+make estimate    # PPML / OLS triple difference, including SI2 event study
+make extra       # sector-by-sector, placebos, drop parent SI
 make paper       # latexmk, tectonic, or texlive docker
 make all
 ```

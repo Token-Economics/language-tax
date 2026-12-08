@@ -225,14 +225,19 @@ def build_bilateral_panel() -> pd.DataFrame | None:
     return df
 
 
-def event_cols(df: pd.DataFrame, lnk_col: str) -> list[str]:
+def event_cols(
+    df: pd.DataFrame,
+    lnk_col: str,
+    treat_col: str = "high_beta",
+    prefix: str = "ev",
+) -> list[str]:
     years = sorted(df["year"].unique())
     names = []
     for y in years:
         if y == 2019:
             continue
-        col = f"ev_{y}"
-        df[col] = df[lnk_col] * df["high_beta"] * (df["year"] == y).astype(int)
+        col = f"{prefix}_{y}"
+        df[col] = df[lnk_col] * df[treat_col] * (df["year"] == y).astype(int)
         names.append(col)
     return names
 
@@ -275,6 +280,21 @@ def run_world(df: pd.DataFrame) -> dict:
         ev.append({"year": y, "est": est, "se": se})
     ev.append({"year": 2019, "est": 0.0, "se": 0.0})
     results["world_event"] = sorted(ev, key=lambda r: r["year"])
+
+    df["si2"] = (df["ebops"] == "SI2").astype(int)
+    ev2_names = event_cols(df, "ln_kappa", treat_col="si2", prefix="evsi2")
+    rhs2 = " + ".join(ev2_names)
+    print("SI2 event study", flush=True)
+    m_ev2 = try_fit(fit_ppml, df, f"value ~ {rhs2} | {fe}", "iso3", label="SI2 event")
+    ev2 = []
+    if m_ev2 is not None:
+        for col in ev2_names:
+            y = int(col.split("_")[1])
+            est, se = coef_se(m_ev2, col)
+            ev2.append({"year": y, "est": est, "se": se})
+        ev2.append({"year": 2019, "est": 0.0, "se": 0.0})
+        results["si2_event"] = sorted(ev2, key=lambda r: r["year"])
+        print("SI2 event done", flush=True)
     results["world_n"] = len(df)
     results["world_exporters"] = int(df["iso3"].nunique())
     results["world_years"] = f"{int(df.year.min())}--{int(df.year.max())}"
@@ -465,15 +485,18 @@ def write_bilat_table(res: dict):
     print("wrote", dest)
 
 
-def write_event_figure(res: dict):
+def _event_plot_and_table(
+    ev_raw: list[dict],
+    dest_stem: str,
+    ylabel: str,
+    table_name: str,
+):
     import matplotlib.pyplot as plt
 
-    ev = [r for r in res["world_event"] if r["est"] is not None]
+    ev = [r for r in ev_raw if r["est"] is not None]
     years = [r["year"] for r in ev]
     est = [r["est"] for r in ev]
     se = [r["se"] or 0 for r in ev]
-    lo = [e - 1.96 * s for e, s in zip(est, se)]
-    hi = [e + 1.96 * s for e, s in zip(est, se)]
     fig, ax = plt.subplots(figsize=(6.4, 3.2))
     ax.axhline(0, color="black", linewidth=0.8)
     ax.axvline(2022.5, color="black", linewidth=0.8, linestyle="--")
@@ -486,12 +509,12 @@ def write_event_figure(res: dict):
         capsize=3,
         linewidth=1.2,
     )
-    ax.set_ylabel(r"Coefficient on $\ln\kappa_i \times$ high-$\beta$")
+    ax.set_ylabel(ylabel)
     ax.set_xlabel("Year")
     ax.set_xticks(years)
     fig.tight_layout()
     FIGS.mkdir(parents=True, exist_ok=True)
-    dest = FIGS / "fig_event.png"
+    dest = FIGS / f"{dest_stem}.png"
     fig.savefig(dest, dpi=200)
     fig.savefig(dest.with_suffix(".pdf"))
     plt.close()
@@ -513,7 +536,23 @@ def write_event_figure(res: dict):
                 else f"{r['year']} & {r['est']:.3f} & --- \\\\"
             )
     lines += ["\\bottomrule", "\\end{tabular}"]
-    (TABLES / "table_event.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (TABLES / table_name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def write_event_figure(res: dict):
+    _event_plot_and_table(
+        res["world_event"],
+        "fig_event",
+        r"Coefficient on $\ln\kappa_i \times$ high-$\beta$",
+        "table_event.tex",
+    )
+    if res.get("si2_event"):
+        _event_plot_and_table(
+            res["si2_event"],
+            "fig_event_si2",
+            r"Coefficient on $\ln\kappa_i \times$ SI2",
+            "table_event_si2.tex",
+        )
 
 
 def write_macros(res: dict):
@@ -546,6 +585,17 @@ def write_macros(res: dict):
 
     e23, e23se = evfmt(2023)
     e24, e24se = evfmt(2024)
+    ev2 = {r["year"]: r for r in res.get("si2_event", []) if r.get("est") is not None}
+
+    def ev2fmt(year):
+        r = ev2.get(year)
+        if not r:
+            return "n/a", "n/a"
+        return f"{r['est']:.3f}", f"{r['se']:.3f}"
+
+    s23, s23se = ev2fmt(2023)
+    s24, s24se = ev2fmt(2024)
+    s22, s22se = ev2fmt(2022)
     bits = [
         f"\\newcommand{{\\DDest}}{{{a}}}",
         f"\\newcommand{{\\DDse}}{{{se}}}",
@@ -577,6 +627,12 @@ def write_macros(res: dict):
         f"\\newcommand{{\\EvTwentyThreeSe}}{{{e23se}}}",
         f"\\newcommand{{\\EvTwentyFour}}{{{e24}}}",
         f"\\newcommand{{\\EvTwentyFourSe}}{{{e24se}}}",
+        f"\\newcommand{{\\EvSITwoTwentyTwo}}{{{s22}}}",
+        f"\\newcommand{{\\EvSITwoTwentyTwoSe}}{{{s22se}}}",
+        f"\\newcommand{{\\EvSITwoTwentyThree}}{{{s23}}}",
+        f"\\newcommand{{\\EvSITwoTwentyThreeSe}}{{{s23se}}}",
+        f"\\newcommand{{\\EvSITwoTwentyFour}}{{{s24}}}",
+        f"\\newcommand{{\\EvSITwoTwentyFourSe}}{{{s24se}}}",
     ]
     path = GEN / "estimate_macros.tex"
     GEN.mkdir(parents=True, exist_ok=True)

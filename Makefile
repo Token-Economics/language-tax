@@ -32,6 +32,9 @@ coverage: descriptive
 estimate: venv
 	$(BIN)/python data_pipeline/06_estimate.py
 
+extra: venv
+	$(BIN)/python data_pipeline/07_extra_tables.py
+
 paper:
 	@mkdir -p paper/generated && cp -f generated/*.tex paper/generated/
 	@cd paper && \
@@ -45,7 +48,7 @@ paper:
 	fi
 	@test -f paper/main.pdf && cp -f paper/main.pdf language-tax.pdf
 
-all: coverage estimate paper
+all: coverage estimate extra paper
 
 clean:
 	rm -f paper/main.aux paper/main.bbl paper/main.blg paper/main.log

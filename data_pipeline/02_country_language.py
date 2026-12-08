@@ -173,7 +173,7 @@ def main():
     lines = [
         "\\begin{tabular}{lccc}",
         "\\toprule",
-        "Country & Top mapped language & CLDR share covered & $\\kappa_i$ \\\\",
+        "Country & Top mapped language & CLDR shares (sum) & $\\kappa_i$ \\\\",
         "\\midrule",
     ]
     for iso2, name in exporters:

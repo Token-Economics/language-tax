@@ -174,10 +174,17 @@ def sample_and_prepost(est, world: pd.DataFrame):
     dest = TABLES / "table_prepost.tex"
     dest.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("wrote", dest)
+    def share(d):
+        tot = float(d["value"].sum())
+        hi = float(d.loc[d.high_k == 1, "value"].sum())
+        return 100 * hi / tot if tot else 0.0
+
     return {
         "n": n,
         "zeros": zeros,
         "n_exp": n_exp,
+        "si2_share_pre": f"{share(pre):.1f}",
+        "si2_share_post": f"{share(post):.1f}",
     }
 
 
@@ -231,19 +238,43 @@ def extra_specs(est, world: pd.DataFrame) -> dict:
     run(lat, "lnk_high_post", "latin_exp")
     non = world[world.nonlatin == 1].copy()
     run(non, "lnk_high_post", "nonlatin_exp")
+    # SI is the parent of SI2. Drop it from the pooled dummy.
+    wex = world[world.ebops != "SI"].copy()
+    run(wex, "lnk_high_post", "drop_si")
+    sector_names = {
+        "SI": "sec_SI",
+        "SK": "sec_SK",
+        "SC": "sec_SC",
+        "SD": "sec_SD",
+        "SG": "sec_SG",
+    }
+    for code, lab in sector_names.items():
+        ws = world.copy()
+        ws["treat"] = (ws.ebops == code).astype(int)
+        ws["lnk_sec_post"] = ws["ln_kappa"] * ws["treat"] * ws["post"]
+        run(ws, "lnk_sec_post", lab)
+    pre = world[world.year <= 2019].copy()
+    pre["fake_post"] = (pre.year >= 2018).astype(int)
+    pre["lnk_fake"] = pre["ln_kappa"] * pre["high_beta"] * pre["fake_post"]
+    run(pre, "lnk_fake", "fake_pooled")
+    pre2 = world[world.year <= 2019].copy()
+    pre2["si2"] = (pre2.ebops == "SI2").astype(int)
+    pre2["fake_post"] = (pre2.year >= 2018).astype(int)
+    pre2["lnk_fake_si2"] = pre2["ln_kappa"] * pre2["si2"] * pre2["fake_post"]
+    run(pre2, "lnk_fake_si2", "fake_si2")
     return out
 
 
 def write_robust(res: dict):
     order = [
-        ("main", "Baseline PPML"),
+        ("main", r"Baseline PPML (pooled high-$\beta$)"),
         ("drop_pandemic", "Drop 2020--2021"),
         ("drop_2025", "Drop 2025"),
         ("o200k", r"Top-language $\kappa$ on o200k"),
         ("nonlatin", r"Non-Latin $\times$ high-$\beta\times$ Post"),
         ("si2_only", r"Computer services (SI2) only"),
+        ("drop_si", r"Pooled high-$\beta$, drop parent SI"),
         ("sj_only", r"Other business (SJ) only"),
-        ("placebo_low", r"Placebo: low-$\beta$ $\times\ln\kappa\times$ Post"),
         ("latin_exp", "Latin-script exporters"),
         ("nonlatin_exp", "Non-Latin exporters"),
     ]
@@ -257,9 +288,51 @@ def write_robust(res: dict):
         r = res.get(key)
         if not r or r.get("est") is None:
             continue
-        lines.append(f"{lab} & {r['est']:.3f} & {r['se']:.3f} \\\\")
+        lines.append(f"{lab} & {r['est']:.3f} & ({r['se']:.3f}) \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     dest = TABLES / "table_robust.tex"
+    dest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("wrote", dest)
+
+
+def write_sector(est, res: dict):
+    order = [
+        ("si2_only", r"Computer services (SI2)"),
+        ("sec_SI", r"Telecom / computer / info (SI)"),
+        ("sj_only", r"Other business (SJ)"),
+        ("sec_SK", r"Personal / cultural (SK)"),
+        ("sec_SC", r"Transport (SC)"),
+        ("sec_SD", r"Travel (SD)"),
+        ("sec_SG", r"Finance (SG)"),
+    ]
+    lines = [
+        "\\begin{tabular}{lccc}",
+        "\\toprule",
+        r"Sector treated (vs all others) & Estimate & Std.\ error & $n$ \\",
+        "\\midrule",
+    ]
+    for key, lab in order:
+        r = res.get(key)
+        if not r or r.get("est") is None:
+            continue
+        coef = est.tex_coef(r["est"], r["se"], r.get("n"))
+        se = est.se_cell(r["se"])
+        n = f"{r['n']:,}" if r.get("n") and r["n"] > 0 else ""
+        lines.append(f"{lab} & {coef} & {se} & {n} \\\\")
+    lines.append("\\midrule")
+    for key, lab in [
+        ("fake_pooled", r"Fake post, 2018--2019 as post"),
+        ("fake_si2", r"Fake post, SI2 only"),
+    ]:
+        r = res.get(key)
+        if not r or r.get("est") is None:
+            continue
+        coef = est.tex_coef(r["est"], r["se"], r.get("n"))
+        se = est.se_cell(r["se"])
+        n = f"{r['n']:,}" if r.get("n") and r["n"] > 0 else ""
+        lines.append(f"{lab} & {coef} & {se} & {n} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    dest = TABLES / "table_sector.tex"
     dest.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("wrote", dest)
 
@@ -278,7 +351,15 @@ def write_macros(res: dict, sample: dict):
         "o200k": ("OKappa", "OKappaSe"),
         "nonlatin": ("NLEst", "NLSe"),
         "si2_only": ("SITwoEst", "SITwoSe"),
+        "drop_si": ("DropSIEst", "DropSISe"),
         "sj_only": ("SJEst", "SJSe"),
+        "sec_SI": ("SIEst", "SISe"),
+        "sec_SK": ("SKEst", "SKSe"),
+        "sec_SC": ("SCEst", "SCSe"),
+        "sec_SD": ("SDEst", "SDSe"),
+        "sec_SG": ("SGEst", "SGSe"),
+        "fake_pooled": ("FakeEst", "FakeSe"),
+        "fake_si2": ("FakeSI", "FakeSISe"),
         "placebo_low": ("PlacEst", "PlacSe"),
         "latin_exp": ("LatEst", "LatSe"),
         "nonlatin_exp": ("NLatEst", "NLatSe"),
@@ -291,6 +372,8 @@ def write_macros(res: dict, sample: dict):
     mde = 2.8 * se
     bits.append(f"\\newcommand{{\\MDE}}{{{mde:.3f}}}")
     bits.append(f"\\newcommand{{\\WorldZeros}}{{{sample['zeros']:,}}}")
+    bits.append(f"\\newcommand{{\\SITwoSharePre}}{{{sample.get('si2_share_pre', 'n/a')}}}")
+    bits.append(f"\\newcommand{{\\SITwoSharePost}}{{{sample.get('si2_share_post', 'n/a')}}}")
     path = GEN / "extra_macros.tex"
     path.write_text("\n".join(bits) + "\n", encoding="utf-8")
     print("wrote", path)
@@ -307,6 +390,7 @@ def main():
     sample = sample_and_prepost(est, world)
     res = extra_specs(est, world)
     write_robust(res)
+    write_sector(est, res)
     write_macros(res, sample)
     print("done")
 
