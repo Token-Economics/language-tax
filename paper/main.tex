@@ -3,8 +3,23 @@
 
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{graphicx}
 \usepackage{placeins}
+\newcommand{\mc}[1]{\multicolumn{1}{c}{#1}}
+\newcommand{\ns}{\hphantom{$^{***}$}}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.07}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{6}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 4pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 4pt}
 \let\Bbbk\relax
 \usepackage{amssymb}
 \usepackage{amsmath}
@@ -235,71 +250,80 @@ Figure~\ref{fig:si2} plots BaTIS computer-service exports to the world for a few
 
 For scale: Egger and Lassmann's average common-language effect on goods is 44 percent~\cite{egger2012language}. Brynjolfsson, Hui, and Liu's machine-translation effect on eBay exports is about 11 percent~\cite{brynjolfsson2019mt}. Hindi's unit-cost increase of \IcebergHindiUnitLow{}\ percent at $\beta=0.05$ is already in that range; the inverse trade-weight term is \IcebergHindiTradeLow{}\ percent. A \IcebergHindiTradeHigh{}\ percent trade-weight term at $\beta=0.30$ is not a plausible description of Indian computer-service exports. It is what the EK mapping would do if those exports paid Hindi $\kappa$ and $\theta=4$. The unit-cost equivalent is \IcebergHindiUnitHigh{}\ percent. Column (1) of Table~\ref{tab:dd} is about the census slice. It is much smaller than either object, which is what English-medium delivery predicts.
 
-\begin{table*}[t]
+\begin{table*}[tbp]
 \centering
-\caption{Exporter-to-world triple difference, BaTIS, \WorldYears{}. Dependent variable is exports in million USD (PPML) or $\ln$ exports (OLS). Standard errors clustered by exporter in parentheses. Column (3) drops India and the Philippines. Column (4) replaces the binary high-$\beta$ dummy with the Eloundou occupation weight.}
+\caption{Exporter-to-world triple difference, BaTIS, \WorldYears{}. PPML on exports (mn USD); OLS on $\ln$ exports. SEs clustered by exporter. (3) drops India and the Philippines. (4) uses the Eloundou weight.}
 \label{tab:dd}
 \small
 \input{tables/table_dd.tex}
 \end{table*}
 
-\begin{table*}[t]
+\begin{table*}[tbp]
 \centering
-\caption{Bilateral triple difference, BaTIS, \WorldYears{}. Columns (1)--(2) use census $\kappa_i$. Columns (3)--(4) use destination-language $\kappa_{ij}$. Pair-sector PPML does not converge. Standard errors clustered by exporter. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\caption{Bilateral triple difference, BaTIS, \WorldYears{}. Columns (1)--(2) use census $\kappa_i$; (3)--(4) use destination-language $\kappa_{ij}$. SEs clustered by exporter.}
 \label{tab:bilat}
 \small
 \input{tables/table_bilat.tex}
 \end{table*}
 
-\begin{table*}[t]
+\begin{table*}[tbp]
 \centering
-\caption{Sector-by-sector PPML. Each row treats that EBOPS category as high-$\beta$ and the other six as controls. SI is the parent of SI2. Same exporter-year, sector-year, and exporter-sector effects as Table~\ref{tab:dd}. Fake post uses 2015--2019 only, with 2018--2019 as the treated window. Clustered by exporter. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\caption{Sector-by-sector PPML on exporter-to-world BaTIS.}
 \label{tab:sector}
 \small
 \input{tables/table_sector.tex}
 \end{table*}
 
-\begin{table}[t]
+\begin{table*}[tbp]
 \centering
-\caption{Pooled-dummy robustness, exporter-to-world PPML. Same fixed effects as Table~\ref{tab:dd}.}
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\caption{Pooled PPML robustness. Same FE as Table~\ref{tab:dd}.}
 \label{tab:robust}
-\small
+\scriptsize
 \input{tables/table_robust.tex}
-\end{table}
-
-\begin{table}[t]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\textwidth}
 \centering
-\caption{EBOPS groups, high-$\beta$ dummy, and mean Eloundou $\beta$.}
+\caption{EBOPS groups and Eloundou $\beta$.}
 \label{tab:beta}
-\small
+\scriptsize
 \input{tables/table_beta.tex}
-\end{table}
+\end{minipage}
+\end{table*}
 
-\begin{table}[t]
+\begin{table*}[tbp]
 \centering
 \caption{Dollars to buy 1M tokens of English-equivalent meaning at \$3/MTok billed.}
 \label{tab:bill}
-\scriptsize
+\small
 \input{tables/table_bill.tex}
-\end{table}
-
-\begin{table*}[t]
-\centering
-\caption{Matched work unit: \NWorkflow{} aligned FLORES-200 sentences starting at sentence 100. Input tokens plus an equal-length same-language reply, billed at \$\WorkflowInPrice{}/MTok input and \$\WorkflowOutPrice{}/MTok output. Meaning held fixed by professional translation. We do not score model quality.}
+\vspace{1.1em}
+\caption{Matched work unit: \NWorkflow{} aligned FLORES sentences from sentence 100, billed at \$\WorkflowInPrice{}/MTok input and \$\WorkflowOutPrice{}/MTok output. Meaning held fixed by translation; we do not score quality.}
 \label{tab:workflow}
-\scriptsize
+\small
 \input{tables/table_workflow.tex}
 \end{table*}
 
-\begin{table}[t]
+\begin{table*}[tbp]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
 \centering
 \caption{SI2 means and medians (mn USD), high versus low census $\kappa_i$.}
 \label{tab:prepost}
-\small
+\scriptsize
 \input{tables/table_prepost.tex}
-\end{table}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\caption{Computer-services (SI2) event-study coefficients for Figure~\ref{fig:eventsi2}.}
+\label{tab:eventsi2}
+\scriptsize
+\input{tables/table_event_si2.tex}
+\end{minipage}
+\end{table*}
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_event.pdf}
 \caption{Pooled event study of $\ln\kappa_i\times$ high-$\beta$ on exporter-to-world BaTIS, 2019 omitted. Vertical dashed line: public ChatGPT. Bars are 95 percent intervals clustered by exporter. Coefficients are in Table~\ref{tab:event} in the appendix. This figure averages SI2 with SJ and SK.}
@@ -307,7 +331,7 @@ For scale: Egger and Lassmann's average common-language effect on goods is 44 pe
 \Description{Event-study coefficients from 2015 to 2025, flat around zero, no step after 2022.}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_event_si2.pdf}
 \caption{Computer-services event study: $\ln\kappa_i\times$ SI2 on exporter-to-world BaTIS, 2019 omitted. Same fixed effects as Table~\ref{tab:dd}. Vertical dashed line: public ChatGPT. Bars are 95 percent intervals clustered by exporter. The 2018--2019 SI2 placebo in Table~\ref{tab:sector} is \FakeSI{}. Coefficients are in Table~\ref{tab:eventsi2}.}
@@ -315,15 +339,7 @@ For scale: Egger and Lassmann's average common-language effect on goods is 44 pe
 \Description{SI2-only event-study coefficients from 2015 to 2025, already negative before 2022.}
 \end{figure}
 
-\begin{table}[t]
-\centering
-\caption{Computer-services (SI2) event-study coefficients for Figure~\ref{fig:eventsi2}.}
-\label{tab:eventsi2}
-\small
-\input{tables/table_event_si2.tex}
-\end{table}
-
-\begin{table*}[t]
+\begin{table*}[tbp]
 \centering
 \caption{Unit-cost increase $\kappa^{\beta}-1$ and inverse trade-weight multiplier $\kappa^{\theta\beta}-1$ at $\theta=4$. Illustrative $\beta$, not estimated. $\Delta\ln\kappa$ is \texttt{o200k} minus \texttt{cl100k}. The 556 percent Hindi cell is the trade-weight term at $\beta=0.30$, not the unit-cost iceberg.}
 \label{tab:iceberg}
@@ -331,39 +347,43 @@ For scale: Egger and Lassmann's average common-language effect on goods is 44 pe
 \input{tables/table_iceberg.tex}
 \end{table*}
 
-\begin{table}[t]
+\begin{table*}[tbp]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
 \centering
 \caption{Census $\kappa_i$ versus destination-language $\kappa_{ij}$ on \texttt{cl100k}. $\kappa_{ij}$ uses the importer's main FLORES language, not the invoice.}
 \label{tab:kappaij}
-\small
+\scriptsize
 \input{tables/table_kappaij.tex}
-\end{table}
-
-\begin{table}[t]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
 \centering
 \caption{Mean language tax by script group, \texttt{cl100k}, FLORES-200 \texttt{dev}.}
 \label{tab:script}
-\small
+\scriptsize
 \input{tables/table_script.tex}
-\end{table}
+\end{minipage}
+\end{table*}
 
-\begin{table}[t]
+\begin{table*}[tbp]
 \centering
-\caption{World Bank ICT service exports, 2023, and CLDR-weighted $\kappa$ on \texttt{cl100k}. Sorted by WDI ICT. WDI ICT is broader than EBOPS computer services. Aggregates dropped. Not a test of \eqref{eq:dd}.}
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\caption{World Bank ICT service exports, 2023, and CLDR-weighted $\kappa$ on \texttt{cl100k}. Sorted by WDI ICT. WDI ICT is broader than EBOPS computer services. Not a test of \eqref{eq:dd}.}
 \label{tab:ict}
-\small
+\scriptsize
 \input{tables/table_ict.tex}
-\end{table}
-
-\begin{table}[t]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
 \centering
-\caption{BaTIS balanced computer-service exports to the world (SI2), 2023, million USD converted to billions. Sorted by SI2. Census $\kappa_i$ on \texttt{cl100k}. Not a test of \eqref{eq:dd}.}
+\caption{BaTIS computer-service exports to the world (SI2), 2023, bn USD. Sorted by SI2. Census $\kappa_i$ on \texttt{cl100k}. Not a test of \eqref{eq:dd}.}
 \label{tab:si2}
-\small
+\scriptsize
 \input{tables/table_si2.tex}
-\end{table}
+\end{minipage}
+\end{table*}
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_si2.pdf}
 \caption{BaTIS computer-service exports to the world (SI2, balanced). Dashed line: public ChatGPT (late 2022). Levels, not a triple difference.}
@@ -399,7 +419,7 @@ Korinek and Stiglitz's development concern is usually about labor displacement~\
 
 Some languages buy fewer units of meaning per billed token. We measured that tax on FLORES-200 across six tokenizers, including the 2024 \texttt{o200k} cut and Gemma~2, and we billed a matched work unit at posted input and output prices. We wrote down how the tax should move comparative advantage in token-heavy tasks after 2022, with the language of the task---not the exporter's census, and not an importer-language proxy---in the gravity term. On \WorldN{} exporter-to-world BaTIS cells the pooled PPML coefficient is \DDest{} (\DDse{}). Computer services are associated with \SITwoEst{} (\SITwoSe{}); a pre-ChatGPT placebo is \FakeSI{} (\FakeSISe{}). On \KijN{} bilateral cells, destination-language PPML without pair-sector effects is \KijEst{} (\KijSe{}), and OLS with those effects is \KijOls{} (\KijOlsSe{}). The language tax is a large relative-price fact. The trade evidence, including the SI2 association, is exploratory. A later draft can split English-medium invoices from local-language work. That split is not in BaTIS.
 
-\begin{figure*}[t]
+\begin{figure*}[tbp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig_kappa.pdf}
 \caption{Language tax on FLORES-200 \texttt{dev} (\NSentences{} aligned sentences). $\kappa=1$ is English. \texttt{cl100k} billed GPT-4-class models. \texttt{o200k} billed GPT-4o-class models.}
@@ -407,7 +427,7 @@ Some languages buy fewer units of meaning per billed token. We measured that tax
 \Description{Horizontal bars of token ratios relative to English for 53 languages, cl100k versus o200k.}
 \end{figure*}
 
-\begin{table*}[t]
+\begin{table*}[tbp]
 \centering
 \caption{Tokens per aligned FLORES-200 sentence relative to English. \NSentences{} \texttt{dev} sentences, \NTokenizers{} tokenizers. Sorted on \texttt{cl100k}. Gemma~2 from the Unsloth public tokenizer file.}
 \label{tab:kappa}
@@ -417,9 +437,6 @@ Some languages buy fewer units of meaning per billed token. We measured that tax
 \end{table*}
 
 \FloatBarrier
-\bibliographystyle{ACM-Reference-Format}
-\bibliography{references}
-
 \appendix
 \section{Derivation of the cutoff intensity}
 \label{app:proof}
@@ -442,39 +459,46 @@ High-$\beta$ EBOPS 2010 groups in the binary: computer services (SI2), other bus
 
 \texttt{cl100k\_base} is the encoding used by GPT-4-class Chat Completions APIs. \texttt{o200k\_base} is the encoding used by GPT-4o-class APIs. Llama~3 tokenizer files come from \texttt{unsloth/Llama-3.2-1B} (public \texttt{tokenizer.json}, Llama 3 Community License). Qwen~2.5 comes from \texttt{Qwen/Qwen2.5-0.5B}. Mistral comes from \texttt{mistralai/Mistral-7B-v0.3}. Gemma~2 comes from \texttt{unsloth/gemma-2-2b-it}, a public copy of Google's tokenizer (Gemma license). Mean English sentence length on \texttt{cl100k} is 25.9 tokens. Ratios use that mean, not a single sentence. Sentence 100 in the background section is an illustration, not the estimator.
 
-\FloatBarrier
 Table~\ref{tab:exporters} lists CLDR language-share sums for digital-service exporters. The sums can exceed 100 percent because CLDR languages overlap; $\kappa_i$ renormalizes those shares before averaging. India is Hindi-weighted. The Philippines is English-weighted. Sri Lanka is Sinhala at $\kappa=7.82$ because we now tokenize Sinhala. Table~\ref{tab:event} repeats the pooled event-study coefficients. Table~\ref{tab:tokcorr} is the tokenizer correlation matrix. Table~\ref{tab:sample} is the exporter-to-world sample count.
 
-\begin{table}[t]
+\begin{table*}[tbp]
+\centering
+\begin{minipage}[t]{0.52\textwidth}
 \centering
 \caption{CLDR-weighted census $\kappa_i$ for selected exporters. ``CLDR shares (sum)'' is the sum of overlapping CLDR language-population percents mapped to FLORES $\kappa$. The sum can exceed 100 percent. Country $\kappa_i$ renormalizes those shares to one before averaging.}
 \label{tab:exporters}
-\small
+\scriptsize
 \input{tables/table_exporters.tex}
-\end{table}
-
-\begin{table}[t]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\textwidth}
 \centering
 \caption{Pooled event-study coefficients for Figure~\ref{fig:event}.}
 \label{tab:event}
-\small
+\scriptsize
 \input{tables/table_event.tex}
-\end{table}
+\end{minipage}
+\end{table*}
 
-\begin{table}[t]
+\begin{table*}[tbp]
+\centering
+\begin{minipage}[t]{0.58\textwidth}
 \centering
 \caption{Pearson correlation of language $\kappa$ across tokenizers, \NLangs{} FLORES languages.}
 \label{tab:tokcorr}
 \scriptsize
 \input{tables/table_tokcorr.tex}
-\end{table}
-
-\begin{table}[t]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.38\textwidth}
 \centering
 \caption{Exporter-to-world estimating sample after the $\kappa$ merge.}
 \label{tab:sample}
-\small
+\scriptsize
 \input{tables/table_sample.tex}
-\end{table}
+\end{minipage}
+\end{table*}
+
+\FloatBarrier
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
 
 \end{document}

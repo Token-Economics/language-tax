@@ -1,14 +1,21 @@
-\begin{tabular}{lrrrrr}
+{\setlength{\tabcolsep}{10pt}%
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Language & Input tok. & Output tok. & cl100k \$ & o200k \$ & vs EN \\
+Language & Input tokens & cl100k \$ & o200k \$ & vs EN \\
 \midrule
-English & 1,431 & 1,431 & 0.026 & 0.026 & 1.00$\times$ \\
-German & 2,229 & 2,229 & 0.040 & 0.034 & 1.56$\times$ \\
-Spanish & 2,253 & 2,253 & 0.041 & 0.035 & 1.57$\times$ \\
-Arabic & 4,452 & 4,452 & 0.080 & 0.036 & 3.11$\times$ \\
-Hindi & 6,737 & 6,737 & 0.121 & 0.041 & 4.71$\times$ \\
-Telugu & 11,619 & 11,619 & 0.209 & 0.049 & 8.12$\times$ \\
-Kannada & 12,572 & 12,572 & 0.226 & 0.053 & 8.79$\times$ \\
-Burmese & 16,735 & 16,735 & 0.301 & 0.083 & 11.69$\times$ \\
+English & 1{,}431 & 0.026 & 0.026 & 1.00$\times$ \\
+German & 2{,}229 & 0.040 & 0.034 & 1.56$\times$ \\
+Spanish & 2{,}253 & 0.041 & 0.035 & 1.57$\times$ \\
+Arabic & 4{,}452 & 0.080 & 0.036 & 3.11$\times$ \\
+Hindi & 6{,}737 & 0.121 & 0.041 & 4.71$\times$ \\
+Telugu & 11{,}619 & 0.209 & 0.049 & 8.12$\times$ \\
+Kannada & 12{,}572 & 0.226 & 0.053 & 8.79$\times$ \\
+Burmese & 16{,}735 & 0.301 & 0.083 & 11.69$\times$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
+
+\vspace{4pt}
+\begin{minipage}{\linewidth}
+\raggedright\footnotesize
+Notes. Output tokens equal input tokens (same-language reply of equal length).
+\end{minipage}

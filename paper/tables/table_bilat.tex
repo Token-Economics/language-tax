@@ -1,14 +1,21 @@
-\begin{tabular}{lcccc}
+{\setlength{\tabcolsep}{10pt}%
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
- & PPML $\kappa_i$ & OLS $\kappa_i$ & PPML $\kappa_{ij}$ & OLS $\kappa_{ij}$ \\
- & \multicolumn{1}{c}{(1)} & \multicolumn{1}{c}{(2)} & \multicolumn{1}{c}{(3)} & \multicolumn{1}{c}{(4)} \\
+ & \mc{PPML $\kappa_i$} & \mc{OLS $\kappa_i$} & \mc{PPML $\kappa_{ij}$} & \mc{OLS $\kappa_{ij}$} \\
+ & \mc{(1)} & \mc{(2)} & \mc{(3)} & \mc{(4)} \\
 \midrule
-$\ln\kappa \times$ high-$\beta$ $\times$ Post & -0.301 & 0.094$^{**}$ & -0.535$^{***}$ & 0.035$^{***}$ \\
- & (0.608) & (0.042) & (0.087) & (0.005) \\
+$\ln\kappa\times$ high-$\beta\times$ Post
+  & $-0.301$\ns & $\phantom{-}0.094^{**}$ & $-0.535^{***}$ & $\phantom{-}0.035^{***}$ \\
+  & $(0.608)$ & $(0.042)$ & $(0.087)$ & $(0.005)$ \\
 \midrule
-Observations & 2,912,910 & 2,791,176 & 2,912,910 & 2,791,176 \\
-Exporter-year FE & Yes & Yes & Yes & Yes \\
-Destination FE & imp-sec-year & imp-sec-year & imp-year + sec-year & imp-year + sec-year \\
-Pair-sector FE & No & Yes & No & Yes \\
+Observations & 2{,}912{,}910 & 2{,}791{,}176 & 2{,}912{,}910 & 2{,}791{,}176 \\
+Exporter-year FE & \mc{Yes} & \mc{Yes} & \mc{Yes} & \mc{Yes} \\
+Pair-sector FE & \mc{No} & \mc{Yes} & \mc{No} & \mc{Yes} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
+
+\vspace{4pt}
+\begin{minipage}{\linewidth}
+\raggedright\footnotesize
+Notes. Destination FE: (1)--(2) importer-sector-year; (3)--(4) importer-year and sector-year. Pair-sector PPML does not converge. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}

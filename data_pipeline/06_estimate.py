@@ -58,6 +58,24 @@ def load_beta() -> pd.DataFrame:
     return pd.read_csv(path)
 
 
+def align_coef(est, se, stars=True) -> str:
+    """Right-aligned coefficient with hanging minus and optional stars."""
+    if est is None or (isinstance(est, float) and (math.isnan(est) or math.isinf(est))):
+        return ""
+    star = ""
+    if stars and se and se > 0:
+        z = abs(est / se)
+        if z >= 2.576:
+            star = "^{***}"
+        elif z >= 1.96:
+            star = "^{**}"
+        elif z >= 1.645:
+            star = "^{*}"
+    pad = r"\phantom{-}" if est >= 0 else ""
+    tail = r"\ns" if stars and not star else ""
+    return f"${pad}{est:.3f}{star}${tail}" if star or pad else f"${est:.3f}${tail}"
+
+
 def tex_coef(est, se, nobs, note="") -> str:
     if est is None or (isinstance(est, float) and (math.isnan(est) or math.isinf(est))):
         return ""
@@ -393,34 +411,35 @@ def write_main_table(res: dict):
         ],
     )
     header = " & ".join(
-        ["\\multicolumn{1}{c}{(" + str(i + 1) + ")}" for i in range(len(cols))]
+        [r"\mc{(" + str(i + 1) + ")}" for i in range(len(cols))]
     )
-    names = " & ".join(labels)
+    names = " & ".join([rf"\mc{{{lab}}}" for lab in labels])
     coefs, ses, ns = [], [], []
     for k in cols:
         r = res[k]
-        coefs.append(tex_coef(r["est"], r["se"], r["n"]))
-        ses.append(se_cell(r["se"]))
-        ns.append(f"{r['n']:,}" if r["n"] and r["n"] > 0 else "")
-    yes = " & ".join(["Yes"] * len(cols))
+        coefs.append(align_coef(r["est"], r["se"]))
+        ses.append(f"$({r['se']:.3f})$" if r.get("se") is not None else "")
+        ns.append(f"{r['n']:,}".replace(",", "{,}") if r["n"] and r["n"] > 0 else "")
+    yes = " & ".join([r"\mc{Yes}"] * len(cols))
     lines = [
-        "\\begin{tabular}{l" + "c" * len(cols) + "}",
-        "\\toprule",
+        r"{\setlength{\tabcolsep}{11pt}%",
+        r"\begin{tabular}{@{}l" + "r" * len(cols) + "@{}}",
+        r"\toprule",
         " & " + names + " \\\\",
         " & " + header + " \\\\",
-        "\\midrule",
-        r"$\ln\kappa_i \times$ high-$\beta$ $\times$ Post"
+        r"\midrule",
+        r"$\ln\kappa_i\times$ high-$\beta\times$ Post"
         + " & "
         + " & ".join(coefs)
         + " \\\\",
         " & " + " & ".join(ses) + " \\\\",
-        "\\midrule",
+        r"\midrule",
         "Observations & " + " & ".join(ns) + " \\\\",
         "Exporter-year FE & " + yes + " \\\\",
         "Sector-year FE & " + yes + " \\\\",
         "Exporter-sector FE & " + yes + " \\\\",
-        "\\bottomrule",
-        "\\end{tabular}",
+        r"\bottomrule",
+        r"\end{tabular}}",
     ]
     dest = TABLES / "table_dd.tex"
     dest.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -441,44 +460,42 @@ def write_bilat_table(res: dict):
     if not cols:
         return
     header = " & ".join(
-        ["\\multicolumn{1}{c}{(" + str(i + 1) + ")}" for i in range(len(cols))]
+        [r"\mc{(" + str(i + 1) + ")}" for i in range(len(cols))]
     )
-    names = " & ".join(labels)
+    names = " & ".join([rf"\mc{{{lab}}}" for lab in labels])
     coefs, ses, ns = [], [], []
     for k in cols:
         r = res[k]
-        coefs.append(tex_coef(r["est"], r["se"], r["n"]))
-        ses.append(se_cell(r["se"]))
-        ns.append(f"{r['n']:,}" if r["n"] and r["n"] > 0 else "")
+        coefs.append(align_coef(r["est"], r["se"]))
+        ses.append(f"$({r['se']:.3f})$" if r.get("se") is not None else "")
+        ns.append(f"{r['n']:,}".replace(",", "{,}") if r["n"] and r["n"] > 0 else "")
     pair_fe = []
-    dest_fe = []
     for k in cols:
-        if k in {"bilat_ols", "bilat_kij_ols"}:
-            pair_fe.append("Yes")
-        else:
-            pair_fe.append("No")
-        if k in {"bilat_kij", "bilat_kij_ols"}:
-            dest_fe.append("imp-year + sec-year")
-        else:
-            dest_fe.append("imp-sec-year")
+        pair_fe.append(r"\mc{Yes}" if k in {"bilat_ols", "bilat_kij_ols"} else r"\mc{No}")
+    yes = " & ".join([r"\mc{Yes}"] * len(cols))
     lines = [
-        "\\begin{tabular}{l" + "c" * len(cols) + "}",
-        "\\toprule",
+        r"{\setlength{\tabcolsep}{10pt}%",
+        r"\begin{tabular}{@{}l" + "r" * len(cols) + "@{}}",
+        r"\toprule",
         " & " + names + " \\\\",
         " & " + header + " \\\\",
-        "\\midrule",
-        r"$\ln\kappa \times$ high-$\beta$ $\times$ Post"
+        r"\midrule",
+        r"$\ln\kappa\times$ high-$\beta\times$ Post"
         + " & "
         + " & ".join(coefs)
         + " \\\\",
         " & " + " & ".join(ses) + " \\\\",
-        "\\midrule",
+        r"\midrule",
         "Observations & " + " & ".join(ns) + " \\\\",
-        "Exporter-year FE & " + " & ".join(["Yes"] * len(cols)) + " \\\\",
-        "Destination FE & " + " & ".join(dest_fe) + " \\\\",
+        "Exporter-year FE & " + yes + " \\\\",
         "Pair-sector FE & " + " & ".join(pair_fe) + " \\\\",
-        "\\bottomrule",
-        "\\end{tabular}",
+        r"\bottomrule",
+        r"\end{tabular}}",
+        r"\vspace{4pt}",
+        r"\begin{minipage}{\linewidth}",
+        r"\raggedright\footnotesize",
+        r"Notes. Destination FE: (1)--(2) importer-sector-year; (3)--(4) importer-year and sector-year. Pair-sector PPML does not converge. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.",
+        r"\end{minipage}",
     ]
     dest = TABLES / "table_bilat.tex"
     dest.write_text("\n".join(lines) + "\n", encoding="utf-8")

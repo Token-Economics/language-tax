@@ -69,18 +69,18 @@ def beta_table():
         "SG": "Finance",
     }
     lines = [
-        "\\begin{tabular}{llccc}",
-        "\\toprule",
-        r"EBOPS & Sector & Binary high-$\beta$ & Eloundou $\beta$ & SOC groups \\",
-        "\\midrule",
+        r"\begin{tabular}{@{}llcr@{}}",
+        r"\toprule",
+        r"EBOPS & Sector & High-$\beta$ & Eloundou $\beta$ \\",
+        r"\midrule",
     ]
     for _, r in b.iterrows():
         high = "Yes" if int(r.high_beta) == 1 else "No"
         lines.append(
             f"{r.ebops} & {names.get(r.ebops, r.ebops)} & {high} & "
-            f"{float(r.eloundou_beta):.2f} & {int(r.n_soc_groups)} \\\\"
+            f"{float(r.eloundou_beta):.2f} \\\\"
         )
-    lines += ["\\bottomrule", "\\end{tabular}"]
+    lines += [r"\bottomrule", r"\end{tabular}"]
     dest = TABLES / "table_beta.tex"
     dest.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("wrote", dest)
@@ -279,17 +279,18 @@ def write_robust(res: dict):
         ("nonlatin_exp", "Non-Latin exporters"),
     ]
     lines = [
-        "\\begin{tabular}{lcc}",
-        "\\toprule",
-        "Specification & Estimate & Std.\\ error \\\\",
-        "\\midrule",
+        r"\begin{tabular}{@{}lrr@{}}",
+        r"\toprule",
+        r"Specification & Estimate & Std.\ error \\",
+        r"\midrule",
     ]
     for key, lab in order:
         r = res.get(key)
         if not r or r.get("est") is None:
             continue
-        lines.append(f"{lab} & {r['est']:.3f} & ({r['se']:.3f}) \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}"]
+        sign = r"\phantom{-}" if r["est"] >= 0 else ""
+        lines.append(f"{lab} & ${sign}{r['est']:.3f}$ & $({r['se']:.3f})$ \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
     dest = TABLES / "table_robust.tex"
     dest.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("wrote", dest)
@@ -306,20 +307,21 @@ def write_sector(est, res: dict):
         ("sec_SG", r"Finance (SG)"),
     ]
     lines = [
-        "\\begin{tabular}{lccc}",
-        "\\toprule",
+        r"{\setlength{\tabcolsep}{12pt}%",
+        r"\begin{tabular}{@{}lrrr@{}}",
+        r"\toprule",
         r"Sector treated (vs all others) & Estimate & Std.\ error & $n$ \\",
-        "\\midrule",
+        r"\midrule",
     ]
     for key, lab in order:
         r = res.get(key)
         if not r or r.get("est") is None:
             continue
-        coef = est.tex_coef(r["est"], r["se"], r.get("n"))
-        se = est.se_cell(r["se"])
-        n = f"{r['n']:,}" if r.get("n") and r["n"] > 0 else ""
+        coef = est.align_coef(r["est"], r["se"])
+        se = f"$({r['se']:.3f})$"
+        n = f"{r['n']:,}".replace(",", "{,}") if r.get("n") and r["n"] > 0 else ""
         lines.append(f"{lab} & {coef} & {se} & {n} \\\\")
-    lines.append("\\midrule")
+    lines.append(r"\midrule")
     for key, lab in [
         ("fake_pooled", r"Fake post, 2018--2019 as post"),
         ("fake_si2", r"Fake post, SI2 only"),
@@ -327,11 +329,19 @@ def write_sector(est, res: dict):
         r = res.get(key)
         if not r or r.get("est") is None:
             continue
-        coef = est.tex_coef(r["est"], r["se"], r.get("n"))
-        se = est.se_cell(r["se"])
-        n = f"{r['n']:,}" if r.get("n") and r["n"] > 0 else ""
+        coef = est.align_coef(r["est"], r["se"])
+        se = f"$({r['se']:.3f})$"
+        n = f"{r['n']:,}".replace(",", "{,}") if r.get("n") and r["n"] > 0 else ""
         lines.append(f"{lab} & {coef} & {se} & {n} \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}"]
+    lines += [
+        r"\bottomrule",
+        r"\end{tabular}}",
+        r"\vspace{4pt}",
+        r"\begin{minipage}{\linewidth}",
+        r"\raggedright\footnotesize",
+        r"Notes. Each row treats that EBOPS category as high-$\beta$ and the other six as controls. SI is the parent of SI2. Same FE as Table~\ref{tab:dd}. Fake post uses 2015--2019 only. Clustered by exporter. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.",
+        r"\end{minipage}",
+    ]
     dest = TABLES / "table_sector.tex"
     dest.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("wrote", dest)
