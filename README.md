@@ -4,7 +4,7 @@ Working paper from [Token Economics](https://github.com/Token-Economics).
 
 **Paper:** [language-tax.pdf](language-tax.pdf) after `make paper` · [arxiv.zip](arxiv.zip) after `make arxiv` · ACM `sigconf` `nonacm` · December 2026
 
-**Authors:** Parag Paul (RigAi / Token Economics), Saurabh Sarkar (Chicory AI / Token Economics)
+**Authors:** Parag Paul (RigAi / Token Economics), Saurabh Sarkar (Chicory AI / Token Economics), Avinash Anand (RigAi / Token Economics)
 
 Scholar: [Parag Paul](https://scholar.google.com/citations?user=RllyRPoAAAAJ&hl=en)
 
