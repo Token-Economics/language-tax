@@ -437,6 +437,7 @@ Some languages buy fewer units of meaning per billed token. We measured that tax
 \end{table*}
 
 \FloatBarrier
+\clearpage
 \appendix
 \section{Derivation of the cutoff intensity}
 \label{app:proof}
@@ -457,8 +458,10 @@ High-$\beta$ EBOPS 2010 groups in the binary: computer services (SI2), other bus
 \section{Tokenizer notes}
 \label{app:tok}
 
-% One table* so 16--19 share the page under Table 15 instead of
-% leaving a near-empty page. table* only lands at the top of a page.
+\texttt{cl100k\_base} is the encoding used by GPT-4-class Chat Completions APIs. \texttt{o200k\_base} is the encoding used by GPT-4o-class APIs. Llama~3 tokenizer files come from \texttt{unsloth/Llama-3.2-1B} (public \texttt{tokenizer.json}, Llama 3 Community License). Qwen~2.5 comes from \texttt{Qwen/Qwen2.5-0.5B}. Mistral comes from \texttt{mistralai/Mistral-7B-v0.3}. Gemma~2 comes from \texttt{unsloth/gemma-2-2b-it}, a public copy of Google's tokenizer (Gemma license). Mean English sentence length on \texttt{cl100k} is 25.9 tokens. Ratios use that mean, not a single sentence. Sentence 100 in the background section is an illustration, not the estimator.
+
+Table~\ref{tab:exporters} lists CLDR language-share sums for digital-service exporters. The sums can exceed 100 percent because CLDR languages overlap; $\kappa_i$ renormalizes those shares before averaging. India is Hindi-weighted. The Philippines is English-weighted. Sri Lanka is Sinhala at $\kappa=7.82$ because we now tokenize Sinhala. Table~\ref{tab:event} repeats the pooled event-study coefficients. Table~\ref{tab:tokcorr} is the tokenizer correlation matrix. Table~\ref{tab:sample} is the exporter-to-world sample count.
+
 \begin{table*}[t]
 \centering
 \begin{minipage}[t]{0.52\textwidth}
@@ -494,11 +497,8 @@ High-$\beta$ EBOPS 2010 groups in the binary: computer services (SI2), other bus
 \end{minipage}
 \end{table*}
 
-\texttt{cl100k\_base} is the encoding used by GPT-4-class Chat Completions APIs. \texttt{o200k\_base} is the encoding used by GPT-4o-class APIs. Llama~3 tokenizer files come from \texttt{unsloth/Llama-3.2-1B} (public \texttt{tokenizer.json}, Llama 3 Community License). Qwen~2.5 comes from \texttt{Qwen/Qwen2.5-0.5B}. Mistral comes from \texttt{mistralai/Mistral-7B-v0.3}. Gemma~2 comes from \texttt{unsloth/gemma-2-2b-it}, a public copy of Google's tokenizer (Gemma license). Mean English sentence length on \texttt{cl100k} is 25.9 tokens. Ratios use that mean, not a single sentence. Sentence 100 in the background section is an illustration, not the estimator.
-
-Table~\ref{tab:exporters} lists CLDR language-share sums for digital-service exporters. The sums can exceed 100 percent because CLDR languages overlap; $\kappa_i$ renormalizes those shares before averaging. India is Hindi-weighted. The Philippines is English-weighted. Sri Lanka is Sinhala at $\kappa=7.82$ because we now tokenize Sinhala. Table~\ref{tab:event} repeats the pooled event-study coefficients. Table~\ref{tab:tokcorr} is the tokenizer correlation matrix. Table~\ref{tab:sample} is the exporter-to-world sample count.
-
 \FloatBarrier
+\clearpage
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 
