@@ -6,8 +6,6 @@
 \usepackage{tabularx}
 \usepackage{graphicx}
 \usepackage{placeins}
-\newcommand{\mc}[1]{\multicolumn{1}{c}{#1}}
-\newcommand{\ns}{\hphantom{$^{***}$}}
 \renewcommand{\floatpagefraction}{0.85}
 \renewcommand{\dblfloatpagefraction}{0.85}
 \renewcommand{\topfraction}{0.92}
@@ -18,8 +16,6 @@
 \setcounter{totalnumber}{6}
 \setlength{\floatsep}{6pt plus 2pt minus 2pt}
 \setlength{\textfloatsep}{8pt plus 2pt minus 4pt}
-\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{8pt plus 2pt minus 4pt}
 \let\Bbbk\relax
 \usepackage{amssymb}
 \usepackage{amsmath}
@@ -29,7 +25,6 @@
 
 \setlist{nosep}
 \setlist[itemize]{leftmargin=1.2em}
-\setlist[enumerate]{leftmargin=1.6em,labelsep=0.4em,itemindent=0pt}
 
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
 
@@ -37,7 +32,6 @@
 \setlength{\emergencystretch}{3.5em}
 \tolerance=2500
 \hbadness=10000
-\newcommand{\secref}[1]{Sec.~\ref{#1}}
 
 \AtBeginDocument{\microtypesetup{activate=false}}
 \AtBeginDocument{%
@@ -45,7 +39,8 @@
   \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}%
 }
 
-\title{The Language Tax and Comparative Advantage in Digital Services}
+\title{The Language Tax:\\
+What a Token Costs in Each Language}
 
 \author{Parag Paul}
 \email{parag@rigai.co}
@@ -80,360 +75,122 @@
 \acmDOI{}
 
 \input{generated/kappa_macros.tex}
-\input{generated/coverage_macros.tex}
-\input{generated/estimate_macros.tex}
-\input{generated/extra_macros.tex}
+\input{generated/incidence_macros.tex}
 
 \begin{abstract}
-LLM providers bill by the token. Tokenizers split some languages into more pieces than English for the same sentence, so the same meaning costs more. We call that ratio the language tax, $\kappa$. On \NSentences{} aligned FLORES-200 sentences, OpenAI's \texttt{cl100k} tokenizer (GPT-4 class) uses \HighKappa{} times as many tokens for Burmese as for English, \KappaTelugu{} for Telugu, and \KappaHindi{} for Hindi. The 2024 \texttt{o200k} tokenizer cuts Hindi to \KappaHindiO{} and Burmese to \KappaBurmeseO{}. A matched 50-sentence work unit bills \WorkflowHiMult{}$\times$ English for Hindi at \$3/MTok input and \$15/MTok output. In a Ricardian task model the unit-cost increase is $\kappa^{\beta}-1$ (about \IcebergHindiUnitHigh{}\% for Hindi at $\beta=0.30$). The Eaton--Kortum inverse trade-weight term $\kappa^{\theta\beta}-1$ is larger (\IcebergHindiTradeHigh{}\%). As an exploratory trade test on WTO-OECD BaTIS exporter-to-world flows (\WorldN{} observations, \WorldExp{} exporters, \WorldSec{} EBOPS categories, \WorldYears{}), pooled PPML is \DDest{} (\DDse{}). Computer services (SI2) are associated with \SITwoEst{} (\SITwoSe{}); a 2018--2019 fake-post placebo is already \FakeSI{} (\FakeSISe{}). Telecom/computer/information (SI) is \SIEst{} (\SISe{}). Transport, travel, and finance are near zero. OLS on log exports is \DDOls{} (\DDOlsSe{}). On \KijN{} bilateral flows, destination-language PPML without pair-sector effects is \KijEst{} (\KijSe{}); OLS with pair-sector effects is \KijOls{} (\KijOlsSe{}). The language tax is a large relative-price fact. The trade evidence is not settled.
+A commercial language-model API bills tokens. The tokenizer decides how many tokens a sentence becomes, and that count is higher in some languages than in English. We measure the ratio on \NSentences{} aligned FLORES-200 sentences for \NLangs{} languages and \NTokenizers{} tokenizers. On OpenAI's \texttt{cl100k} encoding, Burmese takes \HighKappa{} times as many tokens as English, Kannada \KappaKannada{}, and Hindi \KappaHindi{}. At a posted \$3 per million input tokens, a million tokens of English meaning costs \$3 in English and \$\BillKannada{} in Kannada. OpenAI's 2024 \texttt{o200k} encoding cuts Hindi to \KappaHindiO{}. The same dollar bill is a larger share of income in poorer countries, and the tokenizer gap widens that difference.
 \end{abstract}
 
-\keywords{language tax, tokenization, digital services trade, Ricardian comparative advantage, Eaton--Kortum, ChatGPT, FLORES-200, BaTIS}
+\keywords{language tax, tokenization, token pricing, FLORES-200, incidence}
 
 \begin{document}
 \raggedbottom
 \maketitle
 
-\section{Introduction}
-\label{sec:intro}
+\section{The meter}
+\label{sec:meter}
 
-A Bangalore support team that answers tickets in Kannada pays OpenAI by the token. A Dublin team that answers the same tickets in English pays by the token too. The bill is not for meaning. It is for pieces of text. If the tokenizer cuts Kannada into eight times as many pieces as English, Kannada work is eight times as expensive at the same list price. Petrov et al.\ document that gap as tokenizer unfairness~\cite{petrov2023}. Ahia et al.\ show that the gap shows up in API invoices~\cite{ahia2023}. This paper asks whether it shows up in trade.
+FLORES-200 sentence 100 is a news line about a pump station in Alaska. In English it is \SentEn{} tokens on \texttt{cl100k}. The Hindi translation is \SentHi{}. The Kannada translation is \SentKn{}. The German translation is \SentDe{}. Same sentence, same encoding, four bills.
 
-This draft is a measurement paper with an exploratory gravity test attached. The contribution is the price object: a language-specific token tax across \NLangs{} languages and \NTokenizers{} tokenizers, a 2024 tokenizer revision that moves that tax, a matched work-unit bill, and an Eaton--Kortum term that takes $\ln\kappa_{ij}$ rather than $\kappa$ in levels. The trade test uses WTO-OECD BaTIS at exporter-to-world and bilateral frequency. We keep it, including the sign flips and a pre-ChatGPT placebo, rather than quoting only the significant column. Pooled high-$\beta$ PPML is negative and small (\DDest{}, se \DDse{}). Computer services are associated with \SITwoEst{} (\SITwoSe{}); a 2018--2019 fake post on the same sector is already \FakeSI{} (\FakeSISe{}). Other business services go the other way. Those trade cells are a test, not a settled elasticity.
+That gap is the language tax. Write $\kappa_\ell$ for mean tokens in language $\ell$ divided by mean tokens in English, on the same aligned sentences. English is 1 by construction. A vendor posts one dollar price per million tokens. The price of a unit of meaning then moves with $\kappa_\ell$.
 
-Digital services (IT, business-process outsourcing, translation, customer support, some software) are the natural place to look. They are language-heavy. They already trade at distance. After 30 November 2022 they also consume billed tokens~\cite{openai2022chatgpt}. Bergemann, Bonatti, and Smolin take the token as the pricing unit~\cite{bergemann2025}. Demirer, Fradkin, Tadelis, and Peng describe the market that sells those tokens~\cite{demirer2025}. A companion paper of ours argues that the token is not yet a utility-grade unit even within English, because counts are not comparable across models and closed models report the meter themselves~\cite{paul2026tokens}. Here the unit fails in a different way. Holding the tokenizer fixed, a token in Burmese is not the same amount of meaning as a token in English.
+Petrov, La Malfa, Torr, and Bibi measured this as tokenizer unfairness on FLORES-200~\cite{petrov2023}. Ahia, Kumar, Gonen, Kasai, Mortensen, Smith, and Tsvetkov took commercial APIs as they stood and showed that speakers of many languages pay more per benchmark item~\cite{ahia2023}. We recompute the ratio because the commercial meter changed. GPT-4-class traffic still runs on \texttt{cl100k}. GPT-4o-class traffic moved to \texttt{o200k} in 2024. Llama~3, Qwen~2.5, Mistral, and Gemma~2 each ship their own tokenizer. A firm that routes tickets through two of those hosts is running two price lists.
 
-The economics is old. Ricardo's point is that a country specializes in the goods that are relatively cheap to produce~\cite{ricardo1817}. Dornbusch, Fischer, and Samuelson put that on a continuum of goods~\cite{dornbusch1977}. Acemoglu and Restrepo put production on a continuum of tasks~\cite{acemoglu2018race,acemoglu2019tasks,acemoglu2025simple}. We treat tokens as an intermediate input whose price varies by language. High token intensity then works like a factor that some countries buy dear. Eaton and Kortum give the bilateral mapping~\cite{eaton2002}. Costinot, Donaldson, and Komunjer show how to take Ricardian predictions to sectoral trade data~\cite{costinot2012}.
+The companion paper on tokens as a utility asks whether a token can serve as a regulated unit at all~\cite{paul2026tokens}. Bergemann, Bonatti, and Smolin take the token as the object of a pricing contract~\cite{bergemann2025}. Demirer, Fradkin, Tadelis, and Peng describe the market that sells those tokens~\cite{demirer2025}. Here the unit fails in a narrower way. Hold the model and the posted price fixed. A token in Burmese is still a different amount of text from a token in English.
 
-The identification problem is more specific than ``India has a high $\kappa$.'' Country $\kappa_i$ is a census-weighted average. Indian computer-service exports are mostly English. A Hindi tax of 4.79 applied to those exports would raise unit cost by about \IcebergHindiUnitHigh{}\ percent at $\beta=0.30$, or \IcebergHindiTradeHigh{}\ percent in the inverse trade-weight multiplier $\kappa^{\theta\beta}-1$ at $\theta=4$ (Table~\ref{tab:iceberg}). Indian exports exist, so that is not the cost they pay. The tax that can move trade is the tax on the language of the task. For a Kannada ticket, that is Kannada. For a US-client ticket written in English, it is 1. We therefore write $\kappa_{ij}$ for the tokenizer premium on the language in which exporter $i$ serves importer $j$, and we keep census $\kappa_i$ only as a descriptive map. The regressions below cannot use that task language. They use an importer-language proxy, which does not vary across exporters serving the same destination.
+Ali, Fromm, Thellmann, and coauthors warn that fertility is a weak proxy for downstream quality~\cite{ali2024tokenizer}. We use $\kappa$ as a price, because the invoice is written in tokens. We do not score answers.
 
-What this draft measures. First, $\kappa$ for \NLangs{} languages on \NTokenizers{} tokenizers, including Gemma~2 and the 2024 \texttt{o200k} revision, plus tokenizer correlations, API-bill conversions at \$3 per million tokens, and a 50-sentence matched work unit with input tokens, output tokens, and a dollar bill. Second, a CLDR-weighted country index~\cite{cldr2026}. Third, unit-cost and inverse trade-weight equivalents at $\theta=4$. Fourth, as an exploratory test, WTO-OECD BaTIS exporter-to-world flows: \WorldN{} observations after the $\kappa$ merge, \WorldExp{} exporters, \WorldSec{} EBOPS categories, \WorldYears{}, no zeros because the file is balanced~\cite{batis}. Fifth, the bilateral cube: \BilatPanelN{} cells. Sixth, Eloundou occupation scores mapped to those sectors~\cite{eloundou2024}. Seventh, sector-by-sector PPML, an SI2 event study, a pooled spec that drops the parent SI category, a 2018--2019 fake post, pandemic and 2025 drops, and an o200k reweight. World Bank ICT service exports are a second map (\NWdiIctObs{} observations, \NWdiIctCtry{} countries).
-
-\section{Related work}
-\label{sec:lit}
-
-Tokenizer unfairness is an NLP result. Petrov et al.\ measure parity on FLORES-200 and argue for multilingual-fair vocabularies~\cite{petrov2023}. Ahia et al.\ take commercial APIs as they are and show that non-Latin languages pay more per benchmark item and often get worse completions~\cite{ahia2023}. Ali et al.\ warn that fertility and parity are not always good proxies for downstream model quality~\cite{ali2024tokenizer}. We agree, and we are not using $\kappa$ as a quality score. We are using it as a relative price, because vendors bill by the token. Foroutan et al.\ show that a parity-aware BPE rule can cut the Gini of per-language token costs by up to 89 percent with little loss of compression~\cite{foroutan2026parity}. That is the supply-side instrument sitting behind our policy section: tokenizer design is a relative-price vector. We recompute $\kappa$ because the commercial meter changed. Petrov and Ahia's ChatGPT-era encoding is close to our \texttt{cl100k}. Our \texttt{o200k} and Gemma~2 numbers are later relative-price changes.
-
-The token as a priced object is new to economics. Bergemann, Bonatti, and Smolin study allocation and pricing when the unit is a token~\cite{bergemann2025}. Demirer, Fradkin, Tadelis, and Peng describe list prices, open-weight entry, and concentration of firm demand~\cite{demirer2025}. Our companion paper asks whether that unit can support utility-style metering~\cite{paul2026tokens}. Two earlier papers of ours study billed LLM systems from the production side rather than from trade: Sarkar, Paul, Sridharan, and Cheng on deterministic agentic workflows~\cite{sarkar2025aiot}, and Sridharan, Sarkar, Paul, and Cheng on LLM-augmented warehouse semantics~\cite{sridharan2025ontology}. Paul's histogram and q-error papers measure a database meter, not a language meter~\cite{paul2019q95,paul2022qerror}. Udupi et al.\ score on-chain reputation~\cite{udupi2025zscore}. None of those papers lets the billed token vary by language.
-
-Language already belongs in trade. Egger and Lassmann's meta-analysis of 701 estimates puts the average common-language effect on goods trade at 44 percent~\cite{egger2012language}. Melitz and Toubal separate official language, spoken language, and translation, and find that ease of communication is not just ethnicity~\cite{melitz2014}. Kimura and Lee show that gravity fits services at least as well as goods~\cite{kimura2006gravity}. Lee finds that English proficiency, not French or German, is the language variable that moves OECD services trade, especially communication, finance, insurance, and business services~\cite{lee2012english}. Freund and Weinhold document that internet penetration raised US services trade in the late 1990s, a fall in a communication cost that did not vary by script~\cite{freund2002internet}. A tokenizer tax is a communication cost that does.
-
-Machine translation is the closest AI-and-trade paper. Brynjolfsson, Hui, and Liu study eBay's 2014 machine-translation rollout and find that US exports to Spanish-speaking Latin America rose about 11 percent on the platform~\cite{brynjolfsson2019mt}. That is AI lowering a language barrier for goods search. Billed tokens can raise a language barrier for services production. The two results can sit together. Translation that is free at the point of search expands trade. Translation that is metered by an English-centric tokenizer taxes the languages that need it most.
-
-Development and offshoring is the stakes. Baldwin and Forslid argue that digital technology lets developing countries export labour services directly, ``think India, not China''~\cite{baldwin2023globotics}. Korinek and Stiglitz warn that labour-saving, winner-take-all tools can reverse those gains~\cite{korinek2021ai}. Goldfarb and Trefler ask how AI changes scale, competition, and knowledge in trade~\cite{goldfarb2019ai}. A language tax is a concrete wedge on the globotics channel: the same Bangalore worker, the same ticket, a worse relative price if the ticket is not in English. Eloundou et al.\ score US occupations for GPT exposure~\cite{eloundou2024}. We map their occupation-level $\beta$ to EBOPS as a robustness weight. The main spec keeps a pre-declared binary: computer, other business, telecom/computer/info, and personal/cultural as high-$\beta$; transport, travel, and finance as placebos. Finance scores 0.52 on the Eloundou map, so it is not a low-exposure sector on that metric. We still treat it as a placebo in the binary because billed-token intensity in export production is not the same as occupational Copilot use.
-
-\section{Background}
-\label{sec:background}
-
-One FLORES-200 \texttt{dev} sentence is enough to see the meter. English, sentence 100: ``A power failure following a routine fire-command system test caused relief valves to open and crude oil overflowed near the Fort Greely pump station 9.'' On \texttt{cl100k} that string is 30 tokens. The Hindi translation is 132 tokens. The Kannada translation is 287 tokens. The German translation is 57 tokens. On \texttt{o200k} the same four strings are 30, 42, 72, and 47 tokens. The meaning did not change. The bill did. At a posted \$3 per million input tokens, the Kannada sentence costs about 9.6 times the English sentence on \texttt{cl100k} and about 2.4 times on \texttt{o200k}. That is a vendor-side relative-price change of the size trade economists usually associate with a large tariff cut.
-
-A tokenizer maps a string to a list of integer ids. Subword tokenizers (BPE, WordPiece, Unigram) learn merges from training text. Languages that were scarce in that text keep longer id lists. Byte fallback makes the gap worse for scripts that were barely present. Petrov et al.\ call the ratio of tokenized lengths on parallel text tokenizer parity~\cite{petrov2023}. Ahia et al.\ take the next step: on OpenAI's then-current tokenizer, non-Latin scripts can cost several times more per benchmark item~\cite{ahia2023}. We recompute the ratio on current OpenAI encodings, Llama~3, Qwen~2.5, Mistral, and Gemma~2, and we treat it as a price shifter rather than only as a fairness statistic.
-
-List prices are posted per million tokens. They do not vary by language. Incidence then falls on whoever supplies the tokens: the exporter if the contract is in the client's language, the importer if the exporter works in English and the client pays for translation separately. Indian IT and Philippine BPO are mostly delivered in English. A high Hindi or Tagalog $\kappa$ does not tax that English output. It does tax Kannada or Tagalog tickets, local-language content, and translation. Table~\ref{tab:kappaij} makes the wedge visible. India's census $\kappa_i$ is 5.05. India's $\kappa_{ij}$ on a US contract written in English is 1.00. The same exporter facing an Arabic-language client in the UAE pays 3.03. Exporter-year fixed effects absorb the 5.05. They do not absorb the 1.00 versus 3.03.
-
-ChatGPT's public launch on 30 November 2022 is the first shock~\cite{openai2022chatgpt}. Token bills became a line item. The second shock is inside the meter. OpenAI's \texttt{o200k} encoding, shipped with GPT-4o in 2024, assigns more merges to many non-English scripts. Hindi $\kappa$ falls from \KappaHindi{} to \KappaHindiO{} ($\Delta\ln\kappa=\DlnHindi{}$). Burmese falls from \KappaBurmese{} to \KappaBurmeseO{}. Gemma~2, which we load from a public Unsloth mirror of the official tokenizer, puts Hindi at \KappaHindiG{} and Burmese at \KappaBurmeseG{}. If exports moved with $\kappa$, they should partly reverse in 2024 for languages that got cheaper on \texttt{o200k}. If they moved only with English-medium AI adoption, they should not.
-
-Access wedges sit beside $\kappa$. Export controls, scarce GPUs, power prices, and latency raise the effective token price as $\mu_i$. We keep $\mu_i$ in the model and do not claim to measure it here.
-
-\section{Model}
-\label{sec:model}
-
-Tasks $z\in[0,1]$ produce a service with
-\begin{equation}
-y_i(z)=A_i(z)\,L_i(z)^{1-\beta(z)}\,T_i(z)^{\beta(z)}.
-\label{eq:prod}
-\end{equation}
-$L$ is labor. $T$ is tokens. $\beta(z)\in(0,1)$ is token intensity. $A_i(z)$ is productivity. The token price that country $i$ pays to serve a task in language $\ell$ is
-\begin{equation}
-p_{T,i}(\ell)=\kappa_{\ell}\,\mu_i\,p_T,
-\label{eq:pt}
-\end{equation}
-where $p_T$ is the posted dollar price per token, $\kappa_{\ell}$ is the language tax, and $\mu_i\geq 1$ is an access wedge. For a bilateral flow, write $\kappa_{ij}$ for the tax on the language of the $i$-to-$j$ task. English-medium work sets $\kappa_{ij}=1$ even if the exporter's census language is expensive. Let $w_i$ be the wage. Cobb--Douglas unit cost, up to a $\beta$-dependent constant that does not vary by country, is
-\begin{equation}
-c_i(z)=\frac{w_i^{1-\beta(z)}\,p_{T,i}^{\beta(z)}}{A_i(z)}.
-\label{eq:cost}
-\end{equation}
-
-Compare South $S$ to North $N$. Write $\omega=w_S/w_N$, $\pi=p_{T,S}/p_{T,N}$, and $a=A_S(z)/A_N(z)$. South has lower unit cost when
-\begin{equation}
-\ln a>(1-\beta)\ln\omega+\beta\ln\pi.
-\label{eq:ca}
-\end{equation}
-If $\ln\pi\neq\ln\omega$, the cutoff intensity is
-\begin{equation}
-\beta^{\ast}=\frac{\ln(A_S/A_N)-\ln\omega}{\ln\pi-\ln\omega}.
-\label{eq:beta}
-\end{equation}
-The interesting case for a language tax is $\pi>\omega$: South still has cheaper labor, but tokens are relatively expensive. Then $\ln\pi-\ln\omega>0$, South keeps comparative advantage on $\beta<\beta^{\ast}$, and it loses the high-$\beta$ tasks. A rise in $\kappa_{S}$ raises $\pi$ and lowers $\beta^{\ast}$. That is Dornbusch--Fischer--Samuelson with a language-specific intermediate~\cite{dornbusch1977}. Appendix~\ref{app:proof} records the algebra.
-
-Two comments. First, $\beta^{\ast}$ is a statement about relative costs, not about welfare. South can lose the token-heavy export and still gain from cheaper English-language tools at home. Second, the model taxes the language of the task, not the passport of the worker.
-
-Eaton and Kortum~\cite{eaton2002} put Fr\'echet productivity under \eqref{eq:cost}. The share of destination $n$'s spending on sector $s$ that is sourced from $i$ is
-\begin{equation}
-\pi_{ni}^{s}=\frac{T_i\bigl(c_i^{s}\,d_{ni}\bigr)^{-\theta}}{\sum_k T_k\bigl(c_k^{s}\,d_{nk}\bigr)^{-\theta}},
-\label{eq:ek}
-\end{equation}
-with $c_i^{s}\propto w_i^{1-\beta_s}(\kappa_{in}\mu_i p_T)^{\beta_s}$. Log exports then contain the term $-\theta\beta_s\ln\kappa_{in}$. After tokens become a priced input, the estimating equation is
-\begin{equation}
-\ln X_{ijst}=\alpha\,(\ln\kappa_{ij})\,\beta_s\,\mathrm{Post}_t+\delta_{it}+\delta_{jst}+\delta_{ijs}+\varepsilon_{ijst},
-\label{eq:dd}
-\end{equation}
-with $\mathrm{Post}_t=1\{t\geq 2023\}$. Equation~\eqref{eq:dd} matches the derivation. Using $\kappa_{ij}$ in levels would not. Prediction 1: $\alpha<0$. Prediction 2: an event study on $(\ln\kappa_{ij})\beta_s$ is flat before 2022 and drops after. Prediction 3: $\alpha$ is closer to zero when $\kappa_{ij}=1$ (English-medium) and after the \texttt{o200k} cut in $\ln\kappa$. Prediction 4: goods trade, transport, and travel (low $\beta$) are placebos.
-
-The $\kappa_{ij}$ in \eqref{eq:dd} is the language of the task. Two exporters serving the same destination can write tickets in different languages, so that object can vary across $i$ within $(j,s,t)$ and is not absorbed by importer-sector-year effects $\delta_{jst}$. The regressions do not observe that language. They assign a proxy from the importer's main FLORES language. That proxy is constant across exporters serving $j$, so $\delta_{jst}$ eats it. Equation~\eqref{eq:dd} as written cannot identify the treatment with the proxy used in the tables. Section~\ref{sec:strategy} estimates what remains identified: census $\kappa_i$ on exporter-to-world flows, census $\kappa_i$ with importer-sector-year effects on bilateral flows, and the importer-language proxy only after those destination-sector-year effects are dropped.
-
-\section{Data}
+\section{What we counted}
 \label{sec:data}
 
-\paragraph{Language tax.}
-FLORES-200 gives 997 aligned \texttt{dev} sentences in each language~\cite{nllb2022}. We tokenize every sentence with OpenAI \texttt{cl100k\_base} and \texttt{o200k\_base} (via \texttt{tiktoken}), Llama~3, Qwen~2.5, Mistral, and Gemma~2. Gemma~2 is gated on Google's Hugging Face repo; we use the public Unsloth copy of the same \texttt{tokenizer.json}. $\kappa$ is mean tokens relative to English on the same sentences. Table~\ref{tab:kappa} and Figure~\ref{fig:kappa} report the \NLangs{} languages we ran. They are not a random sample of FLORES-200. They are large languages plus languages that show up in IT and BPO. The official Facebook tarball returned HTTP 403. We used the public FLORES-200 files from Petrov et al.'s replication repository, same CC-BY-SA sentences~\cite{petrov2023}.
+FLORES-200 gives \NSentences{} aligned \texttt{dev} sentences in each language~\cite{nllb2022}. We tokenize every sentence with OpenAI \texttt{cl100k\_base} and \texttt{o200k\_base} through \texttt{tiktoken}, and with the public tokenizer files for Llama~3, Qwen~2.5, Mistral~7B~v0.3, and Gemma~2. Gemma~2 is gated on Google's Hugging Face repo, so we load the public Unsloth copy of the same \texttt{tokenizer.json}. Claude and Gemini do not publish a tokenizer file we can run. Those two meters are missing from the table.
 
-On \texttt{cl100k}, Indic and Southeast Asian scripts sit at the top: Burmese \HighKappa{}, Malayalam 8.95, Khmer 8.92, Kannada 8.89, Telugu \KappaTelugu{}, Tamil \KappaTamil{}, Hindi \KappaHindi{}. Latin-script European languages sit near 1.5. Chinese is only \KappaChinese{}, because characters pack meaning even when merges are scarce. Table~\ref{tab:script} groups the same numbers by script. Southeast Asian mean $\kappa$ is 8.31. Indic is 6.97. Latin is 1.75. Greek is 5.13 on \texttt{cl100k}. Greek is not a Latin script, and we do not treat it as an exception to a non-Latin rule.
+The \NLangs{} languages are large languages plus languages that show up in Indian and Southeast Asian IT and support work. They are a working set. Table~\ref{tab:kappa} lists every language. $\kappa$ is the ratio of means, so one long sentence cannot set the number. Sentence 100 above is an illustration.
 
-\texttt{o200k} compresses the right tail. It does not remove it. Llama~3 tracks \texttt{cl100k} for Dravidian scripts (Telugu 8.08, Kannada 8.59) and is much cheaper for Devanagari (Hindi \KappaLlamaHindi{}, Marathi 2.72, Nepali 2.53, versus 4.8 to 5.0 on \texttt{cl100k}). That split is a tokenizer fact, not a robustness slogan. Gemma~2 sits closer to \texttt{o200k} than to \texttt{cl100k} (Hindi \KappaHindiG{}, Telugu \KappaTeluguG{}, Burmese \KappaBurmeseG{}). Firms that route through Llama hosts, GPT-4-class hosts, and Gemma hosts are not facing the same language prices.
+Unicode CLDR reports language shares by territory~\cite{cldr2026}. We take a share-weighted average of the language $\kappa$ values we measured and call it census $\kappa_i$. Languages we did not tokenize drop out, and the remaining shares are renormalized. India is \KappaIndia{} on \texttt{cl100k} because Hindi and other Indic languages carry the weights. The Philippines is \KappaPhilippines{} because English has a large CLDR share. Ireland is \KappaIreland{}. Census $\kappa_i$ describes the languages people speak. An Indian IT invoice written in English for a US client is a different object, and its $\kappa$ is close to 1.
 
-\paragraph{Country index.}
-Unicode CLDR reports language population shares by territory~\cite{cldr2026}. We take a share-weighted average of language $\kappa$ values on \texttt{cl100k}. Languages we did not tokenize are dropped and the remaining shares are used as weights. Territories whose mapped languages cover little of the CLDR mass should not be read as a national tax. The FLORES set now includes Swedish, Danish, Norwegian, Finnish, Hungarian, Slovak, Bulgarian, Croatian, Serbian, Albanian, Malay, Sinhala, and Georgian, so Sweden is Swedish at $\kappa=1.31$ and Albania is Albanian at 2.31 rather than English or Greek residuals. Table~\ref{tab:ict} lists digital-service exporters that we do cover. India is \KappaIndia{} because Hindi and other Indic languages dominate the weights. The Philippines is \KappaPhilippines{} because English has a large CLDR share. Ireland is \KappaIreland{}. Bangladesh is \KappaBangladesh{}. That ranking is a hypothesis about census costs, not a ranking of observed export losses. Census $\kappa_i$ is the regressor we can identify on exporter-to-world flows. It is still the wrong language for English-medium IT.
+For dollars we use a posted \$3 per million input tokens, the GPT-4-class list price that sat next to \texttt{cl100k} for most of this period. Output tokens are billed higher. The ratio across languages is the same on the input side, which is the side the prompt already determines. A later price cut scales every language together. It leaves $\kappa$ where it is.
 
-\paragraph{Bilateral tax.}
-Table~\ref{tab:kappaij} replaces the census average with the importer's main language $\kappa$. That is a proxy for the task language in \eqref{eq:dd}, not the language on the invoice. English-destination rows collapse to 1. Arabic-destination rows do not. Because the proxy is assigned solely by importer, it cannot vary across exporters serving the same destination.
+World Bank GDP per capita in current dollars, latest year \GdpYear{}, turns a dollar bill into minutes of average income~\cite{wdi2026}. GDP per capita is a national average. A software engineer in Bangalore earns more than India's \$\GdpIndia{}. The minutes below are a scale, so a reader can see how a \$15 packet sits next to a \$3 packet.
 
-\paragraph{Trade.}
-OECD-WTO BaTIS at EBOPS 2010 is the gravity file~\cite{batis}. The OECD SDMX API serves it. We downloaded balanced exporter-to-world flows (\texttt{ADJUSTMENT=B}, \texttt{TRADE\_FLOW=X}, million USD) for computer services (SI2), telecom/computer/information (SI), other business (SJ), transport (SC), travel (SD), finance (SG), and personal/cultural (SK), \BatisYears{}, \NBatisObs{} raw rows, \NBatisExp{} exporters. After the $\kappa$ merge the estimating sample is \WorldN{} cells and \WorldExp{} exporters (Table~\ref{tab:sample}). The balanced file has \WorldZeros{} zeros, so PPML and OLS log sit on the same cells. That is a feature of BaTIS imputation, not of the world. We also pulled the bilateral cube year by year: \BilatPanelN{} cells, \BilatExp{} exporters, \BilatImp{} importers, same seven EBOPS groups and years. Bilateral zeros are dropped only in the OLS columns.
+\section{How large the tax is}
+\label{sec:size}
 
-Table~\ref{tab:si2} reports 2023 computer-service exports to the world against census $\kappa_i$. Ireland is \$142.5 billion at $\kappa=1.07$. The United States is \$80.7 billion at 1.08. India is \$62.0 billion at 5.05. These are BaTIS SI2, not World Bank ICT. World Bank series \texttt{BX.GSR.CCIS.CD} puts Ireland at \$247 billion and India at \$163 billion in 2023 (Table~\ref{tab:ict}), because WDI ICT is a broader aggregate than EBOPS computer services. Readers who compare Ireland and the United States on WDI are looking at WDI's definition, not at a ranking error. Neither table is a test of \eqref{eq:dd}.
-
-Years 2015--2019 are the pre-period. 2020--2021 are pandemic years for travel and some BPO. 2022 is the ChatGPT year, only one month of public GPT-3.5 at the end. 2023 is the first full post year. 2024 is the first \texttt{o200k} year. BaTIS in this vintage runs through 2025, so the event study has three post years, and 2024 is also the tokenizer-revision year. Collapsing 2020--2025 into one $\mathrm{Post}$ dummy would mix a pandemic, a product launch, and a tokenizer change. We therefore set $\mathrm{Post}_t=1\{t\geq 2023\}$ and show 2015--2025 year by year.
-
-\paragraph{Token intensity.}
-The main spec uses a pre-declared binary (Table~\ref{tab:beta}). High-$\beta$: SI2, SI, SJ, SK. Low-$\beta$ placebos: SC, SD, SG. Eloundou et al.\ occupation scores~\cite{eloundou2024} map to means 0.60 (SI2), 0.49 (SI), 0.48 (SJ), 0.30 (SK), 0.16 (SC), 0.18 (SD), and 0.52 (SG). Finance is a placebo in the binary and high-exposure on Eloundou. Column (4) of Table~\ref{tab:dd} replaces the binary with that continuous weight. Table~\ref{tab:iceberg} still uses $\beta\in\{0.05,0.30\}$ as illustrations, not as estimated cost shares. It reports the unit-cost increase $\kappa^{\beta}-1$ and the inverse trade-weight term $\kappa^{\theta\beta}-1$ separately. Table~\ref{tab:bill} converts $\kappa$ into a posted bill: at \$3 per million tokens, a million tokens of English meaning cost \$3 on English and \$14.37 on Hindi under \texttt{cl100k}, \$4.74 under \texttt{o200k}. Table~\ref{tab:workflow} takes \NWorkflow{} aligned FLORES sentences starting at the sentence in Section~\ref{sec:background} as one matched work unit, counts input tokens and an equal-length same-language reply, and bills them at \$\WorkflowInPrice{}/MTok input and \$\WorkflowOutPrice{}/MTok output. Hindi costs \WorkflowHiMult{}$\times$ English (\WorkflowHiBill{} versus \WorkflowEnBill{} dollars on that packet). Meaning is held fixed by professional translation. We do not run a model, so we do not score completion quality.
-
-\paragraph{Controls.}
-GDP per capita and internet use are in the WDI pull. Exporter-year effects absorb them in the main spec. ILO wages, EF EPI, CEPII distances, and Microsoft or Anthropic adoption series are not in the estimating files. Pair-sector effects in the bilateral OLS absorb time-invariant distance and common language.
-
-\section{Empirical strategy}
-\label{sec:strategy}
-
-The estimator is PPML~\cite{silva2006}. OLS on log exports is a robustness check and drops zeros. Standard errors cluster by exporter. $\mathrm{Post}_t$ starts in 2023. 2022 is shown separately in the event study.
-
-On exporter-to-world flows the identified object is census $\kappa_i$:
-\begin{equation}
-X_{ist}=\exp\bigl(\alpha\,(\ln\kappa_i)\,\mathrm{High}\beta_s\,\mathrm{Post}_t+\delta_{it}+\delta_{st}+\delta_{is}\bigr)+\varepsilon_{ist}.
-\label{eq:world}
-\end{equation}
-Exporter-year effects absorb wages, English-medium AI adoption, and anything else that does not vary by sector. Sector-year effects absorb global demand for computer services versus travel. Exporter-sector effects absorb time-invariant comparative advantage. What remains is whether high-$\kappa$ exporters lost relative high-$\beta$ exports after 2022. That is the wrong language for English-medium IT. It is the language we can identify without a destination.
-
-On bilateral flows the model's task language in \eqref{eq:dd} is not in the file. The importer-language proxy is absorbed by importer-sector-year effects, because it is assigned solely by importer and does not vary across exporters serving $j$. The census interaction $\ln\kappa_i\times\mathrm{High}\beta\times\mathrm{Post}$ remains identified with importer-sector-year effects. Pair-sector effects absorb time-invariant gravity, including common language~\cite{melitz2014}. Three-way PPML with those pair-sector effects does not converge (LSMR demeaning fails). We therefore report two-way PPML (exporter-year plus importer-sector-year) and three-way OLS on positive flows. For the importer-language proxy itself we drop importer-sector-year effects and use importer-year plus sector-year, which leaves pair gravity in the residual of the PPML column. That is a different equation from \eqref{eq:dd}.
-
-The coefficient $\alpha$ is a triple difference: high versus low $\ln\kappa$, high versus low $\beta_s$, after versus before the public token market. Prediction 1: $\alpha<0$. Prediction 2: an event study on $(\ln\kappa_i)\times\mathrm{High}\beta$ is flat before 2022 and drops after. Prediction 3: $\alpha$ is closer to zero after the \texttt{o200k} cut. Prediction 4: transport, travel, and finance are near zero; computer services should move first. We also estimate each EBOPS category as the sole treated sector, and a fake post that treats 2018--2019 as the shock using only 2015--2019 data.
-
-With a clustered standard error of 0.052 on the pooled spec, an 80 percent-power minimum detectable effect is about \MDE{}. A doubling of census $\kappa$ would need a 14 percent relative drop in high-$\beta$ exports to show up. Hindi's unit-cost increase at $\beta=0.05$ is about \IcebergHindiUnitLow{}\ percent; the inverse trade-weight term is \IcebergHindiTradeLow{}\ percent. English-medium delivery predicts a much smaller number, so a precise zero on the pooled dummy is informative against the census tax and uninformative against a thin local-language slice.
-
-The main threat is that $\ln\kappa$ correlates with other 2022 shocks that hit high-$\beta$ sectors serving non-English destinations: a US client shift from offshore local-language voice support to onshore English chatbots, for example. That alternative also predicts a drop in high-$\kappa$, high-$\beta$ exports. It does not predict a 2024 reversal in languages whose $\kappa$ fell under \texttt{o200k} while English-medium chatbot adoption kept rising. Power is the constraint. Three post years and a coincident tokenizer change are not a luxurious event study.
-
-A second threat is that $\beta_s$ is wrong. Finance is a placebo in the binary and high-exposure on Eloundou. If the binary is wrong, column (4) of Table~\ref{tab:dd} should look different. It is more negative and still imprecise.
-
-\section{Results}
-\label{sec:results}
-
-Table~\ref{tab:dd} reports the exporter-to-world triple difference. Column (1) is PPML. The coefficient on $\ln\kappa_i\times\mathrm{High}\beta\times\mathrm{Post}$ is \DDest{} (\DDse{}), clustered by exporter, \DDn{} observations, \WorldExp{} exporters, \WorldSec{} sectors, \WorldYears{}. The sign matches Prediction 1. A doubling of census $\kappa$ is associated with about a 3 percent relative decline in high-$\beta$ exports after 2022 ($0.693\times 0.044$). The estimate is not distinguishable from zero at 10 percent. Column (2) is OLS on log exports: \DDOls{} (\DDOlsSe{}), the opposite sign. Column (3) drops India and the Philippines: \DDDrop{} (\DDDropSe{}). Column (4) replaces the binary with the Eloundou weight: \DDEl{} (\DDElSe{}). All four columns use exporter-year, sector-year, and exporter-sector effects. We do not hide the OLS sign flip.
-
-The pooled dummy hides the sector that the model is about. Table~\ref{tab:sector} treats each EBOPS category in turn. Computer services (SI2) are associated with \SITwoEst{} (\SITwoSe{}). Telecom, computer and information (SI): \SIEst{} (\SISe{}). Both are negative and distinguishable from zero. SI is the parent of SI2, so those two rows are not independent samples. A pooled high-$\beta$ specification that drops SI is \DropSIEst{} (\DropSISe{}). Other business (SJ), which includes a lot of English-medium BPO, is \SJEst{} (\SJSe{}), the opposite sign. Personal and cultural (SK) is \SKEst{} (\SKSe{}). Transport is \SCEst{} (\SCSe{}), travel \SDEst{} (\SDSe{}), finance \SGEst{} (\SGSe{}). Prediction 4 holds for the placebos. A doubling of census $\kappa$ is then about an 8 percent relative decline in SI2 after 2022 ($0.693\times 0.121$). High-$\kappa$ exporters' share of world SI2 fell from \SITwoSharePre{}\% in 2015--2019 to \SITwoSharePost{}\% in 2023--2025. Table~\ref{tab:prepost} shows means and medians. Means are dominated by Ireland. Medians for high-$\kappa$ SI2 rise from \$38 million to \$126 million, so this is not a collapse in levels. It is a relative movement against low-$\kappa$ exporters, who also grew.
-
-Figure~\ref{fig:event} and Table~\ref{tab:event} report the pooled event study, 2019 omitted. Coefficients wander around zero before 2022 (2016 is 0.090 with standard error 0.054). They do not step down in 2023 (\EvTwentyThree{}, standard error \EvTwentyThreeSe{}) or 2024 (\EvTwentyFour{}, standard error \EvTwentyFourSe{}). Prediction 2 fails on the pooled dummy. There is no visual ChatGPT break once SI2 is averaged with SJ and SK. Figure~\ref{fig:eventsi2} and Table~\ref{tab:eventsi2} plot SI2 year by year. The path is a decline, not a step at ChatGPT: 2021 is already $-0.028$ (0.029), 2022 is \EvSITwoTwentyTwo{} (\EvSITwoTwentyTwoSe{}), 2023 is \EvSITwoTwentyThree{} (\EvSITwoTwentyThreeSe{}), 2024 is \EvSITwoTwentyFour{} (\EvSITwoTwentyFourSe{}), and 2025 is $-0.116$ (0.038). A 2018--2019 fake post on the pooled dummy is \FakeEst{} (\FakeSe{}). The same fake post on SI2 only is \FakeSI{} (\FakeSISe{}), same sign as the headline SI2 association and about two-thirds the size. Computer services were already moving with $\kappa$ before ChatGPT. The post-2022 SI2 cell continues that slope. We report it as an association.
-
-Table~\ref{tab:bilat} takes the same interaction to \BilatPanelN{} bilateral cells. Column (1) is two-way PPML on census $\kappa_i$: \BilatEst{} (\BilatSe{}), noisy. Column (2) is three-way OLS with pair-sector effects: \BilatOls{} (\BilatOlsSe{}), positive. Column (3) is destination-language $\kappa_{ij}$ PPML without pair-sector effects: \KijEst{} (\KijSe{}), negative and tight. Column (4) is $\kappa_{ij}$ OLS with pair-sector effects: \KijOls{} (\KijOlsSe{}), small and positive. Column (3) is the theoretically preferred language. It does not absorb time-invariant pair gravity, so common language and distance remain in the residual. Column (4) absorbs those terms and flips sign. Three-way PPML does not converge, so we do not report a preferred bilateral PPML elasticity.
-
-Taken together: the tax is large (Table~\ref{tab:kappa}, Table~\ref{tab:iceberg}, Table~\ref{tab:bill}, Table~\ref{tab:workflow}). The trade evidence is exploratory. Pooled digital-services PPML is small and insignificant. Computer services and the SI aggregate are negative and tighter, but the SI2 placebo is already negative and Figure~\ref{fig:eventsi2} is the picture a trade reader should inspect. Destination-language PPML is large and negative only in the specification that leaves pair gravity in the error. OLS with pair-sector effects is positive. Anyone quoting a single export elasticity from these pages should say which sector they mean. Column (1) of Table~\ref{tab:dd} is the pooled object. Table~\ref{tab:sector} row 1 is the computer-service association.
-
-On \texttt{cl100k}, the right tail is a script tail. Every language above $\kappa=4$ in Table~\ref{tab:kappa} is a non-Latin script, including Greek. Indic languages cluster: Kannada 8.89, Telugu 8.35, Punjabi 7.83, Tamil 7.61, Gujarati 7.67, Hindi 4.79, Marathi 5.04. That is the set of languages that sit under much of India's domestic work even when the export invoice is English. Southeast Asia sits with them (Burmese 11.66, Khmer 8.92, Thai 4.34). Latin-script Europe sits between 1.48 and 2.11.
-
-\texttt{o200k} is not a small update. Hindi's log tax falls by 1.11. Telugu's falls by 1.46. Amharic barely moves (7.72 to 5.88). A 2024 break that is large for Telugu and small for Amharic is a useful difference-in-differences inside the tax. Llama~3 looks like \texttt{cl100k} for Dravidian scripts and cheaper for Devanagari. Gemma~2 compresses both, less extremely than \texttt{o200k} at the Burmese tail.
-
-Table~\ref{tab:iceberg} converts $\kappa$ into two objects at $\theta=4$. If the exported task actually paid Hindi $\kappa$ and tokens were 30 percent of cost, unit cost would rise by \IcebergHindiUnitHigh{}\ percent ($\kappa^{\beta}-1$). The inverse trade-weight multiplier $\kappa^{\theta\beta}-1$ would rise by \IcebergHindiTradeHigh{}\ percent, which is the 556 percent figure that appears if one applies the trade elasticity to the cost multiplier. At a 5 percent token share the unit-cost increase is \IcebergHindiUnitLow{}\ percent and the trade-weight term is \IcebergHindiTradeLow{}\ percent. Telugu at $\beta=0.3$ raises unit cost by \IcebergTeluguUnitHigh{}\ percent; the trade-weight term is \IcebergTeluguTradeHigh{}\ percent. Those unit-cost numbers are why we do not put census $\kappa_i$ on Indian ICT and call the residual a mystery. They are also why a small $\beta$ still matters if the task is truly in the expensive language. The trade-weight column is not a unit-cost iceberg.
-
-Table~\ref{tab:ict} and Table~\ref{tab:si2} map exporters. They disagree on levels because they disagree on definitions. WDI ICT is broader than BaTIS computer services. Ireland leads both. India is second on WDI and third on BaTIS SI2, behind the United States. The Philippines is \$7.1 billion on WDI ICT and is not in the SI2 top twelve we print. Sweden is 1.31 on Swedish, not an English residual.
-
-Figure~\ref{fig:si2} plots BaTIS computer-service exports to the world for a few names. Ireland, India, and the United States are all in the market before and after 2022. The dashed line is the ChatGPT year, not an estimated break. This figure is a map. It is not $\alpha$.
-
-For scale: Egger and Lassmann's average common-language effect on goods is 44 percent~\cite{egger2012language}. Brynjolfsson, Hui, and Liu's machine-translation effect on eBay exports is about 11 percent~\cite{brynjolfsson2019mt}. Hindi's unit-cost increase of \IcebergHindiUnitLow{}\ percent at $\beta=0.05$ is already in that range; the inverse trade-weight term is \IcebergHindiTradeLow{}\ percent. A \IcebergHindiTradeHigh{}\ percent trade-weight term at $\beta=0.30$ is not a plausible description of Indian computer-service exports. It is what the EK mapping would do if those exports paid Hindi $\kappa$ and $\theta=4$. The unit-cost equivalent is \IcebergHindiUnitHigh{}\ percent. Column (1) of Table~\ref{tab:dd} is about the census slice. It is much smaller than either object, which is what English-medium delivery predicts.
-
-\begin{table*}[tbp]
-\centering
-\caption{Exporter-to-world triple difference, BaTIS, \WorldYears{}. PPML on exports (mn USD); OLS on $\ln$ exports. SEs clustered by exporter. (3) drops India and the Philippines. (4) uses the Eloundou weight.}
-\label{tab:dd}
-\small
-\input{tables/table_dd.tex}
-\end{table*}
-
-\begin{table*}[tbp]
-\centering
-\caption{Bilateral triple difference, BaTIS, \WorldYears{}. Columns (1)--(2) use census $\kappa_i$; (3)--(4) use destination-language $\kappa_{ij}$. SEs clustered by exporter.}
-\label{tab:bilat}
-\small
-\input{tables/table_bilat.tex}
-\end{table*}
-
-\begin{table*}[tbp]
-\centering
-\caption{Sector-by-sector PPML on exporter-to-world BaTIS.}
-\label{tab:sector}
-\small
-\input{tables/table_sector.tex}
-\end{table*}
-
-\begin{table*}[tbp]
-\centering
-\begin{minipage}[t]{0.48\textwidth}
-\centering
-\caption{Pooled PPML robustness. Same FE as Table~\ref{tab:dd}.}
-\label{tab:robust}
-\scriptsize
-\input{tables/table_robust.tex}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.50\textwidth}
-\centering
-\caption{EBOPS groups and Eloundou $\beta$.}
-\label{tab:beta}
-\scriptsize
-\input{tables/table_beta.tex}
-\end{minipage}
-\end{table*}
-
-\begin{table*}[tbp]
-\centering
-\caption{Dollars to buy 1M tokens of English-equivalent meaning at \$3/MTok billed.}
-\label{tab:bill}
-\small
-\input{tables/table_bill.tex}
-\vspace{1.1em}
-\caption{Matched work unit: \NWorkflow{} aligned FLORES sentences from sentence 100, billed at \$\WorkflowInPrice{}/MTok input and \$\WorkflowOutPrice{}/MTok output. Meaning held fixed by translation; we do not score quality.}
-\label{tab:workflow}
-\small
-\input{tables/table_workflow.tex}
-\end{table*}
-
-\begin{table*}[tbp]
-\centering
-\begin{minipage}[t]{0.48\textwidth}
-\centering
-\caption{SI2 means and medians (mn USD), high versus low census $\kappa_i$.}
-\label{tab:prepost}
-\scriptsize
-\input{tables/table_prepost.tex}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\textwidth}
-\centering
-\caption{Computer-services (SI2) event-study coefficients for Figure~\ref{fig:eventsi2}.}
-\label{tab:eventsi2}
-\scriptsize
-\input{tables/table_event_si2.tex}
-\end{minipage}
-\end{table*}
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_event.pdf}
-\caption{Pooled event study of $\ln\kappa_i\times$ high-$\beta$ on exporter-to-world BaTIS, 2019 omitted. Vertical dashed line: public ChatGPT. Bars are 95 percent intervals clustered by exporter. Coefficients are in Table~\ref{tab:event} in the appendix. This figure averages SI2 with SJ and SK.}
-\label{fig:event}
-\Description{Event-study coefficients from 2015 to 2025, flat around zero, no step after 2022.}
-\end{figure}
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_event_si2.pdf}
-\caption{Computer-services event study: $\ln\kappa_i\times$ SI2 on exporter-to-world BaTIS, 2019 omitted. Same fixed effects as Table~\ref{tab:dd}. Vertical dashed line: public ChatGPT. Bars are 95 percent intervals clustered by exporter. The 2018--2019 SI2 placebo in Table~\ref{tab:sector} is \FakeSI{}. Coefficients are in Table~\ref{tab:eventsi2}.}
-\label{fig:eventsi2}
-\Description{SI2-only event-study coefficients from 2015 to 2025, already negative before 2022.}
-\end{figure}
-
-\begin{table*}[tbp]
-\centering
-\caption{Unit-cost increase $\kappa^{\beta}-1$ and inverse trade-weight multiplier $\kappa^{\theta\beta}-1$ at $\theta=4$. Illustrative $\beta$, not estimated. $\Delta\ln\kappa$ is \texttt{o200k} minus \texttt{cl100k}. The 556 percent Hindi cell is the trade-weight term at $\beta=0.30$, not the unit-cost iceberg.}
-\label{tab:iceberg}
-\small
-\input{tables/table_iceberg.tex}
-\end{table*}
-
-\begin{table*}[tbp]
-\centering
-\begin{minipage}[t]{0.48\textwidth}
-\centering
-\caption{Census $\kappa_i$ versus destination-language $\kappa_{ij}$ on \texttt{cl100k}. $\kappa_{ij}$ uses the importer's main FLORES language, not the invoice.}
-\label{tab:kappaij}
-\scriptsize
-\input{tables/table_kappaij.tex}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\textwidth}
-\centering
-\caption{Mean language tax by script group, \texttt{cl100k}, FLORES-200 \texttt{dev}.}
-\label{tab:script}
-\scriptsize
-\input{tables/table_script.tex}
-\end{minipage}
-\end{table*}
-
-\begin{table*}[tbp]
-\centering
-\begin{minipage}[t]{0.48\textwidth}
-\centering
-\caption{World Bank ICT service exports, 2023, and CLDR-weighted $\kappa$ on \texttt{cl100k}. Sorted by WDI ICT. WDI ICT is broader than EBOPS computer services. Not a test of \eqref{eq:dd}.}
-\label{tab:ict}
-\scriptsize
-\input{tables/table_ict.tex}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\textwidth}
-\centering
-\caption{BaTIS computer-service exports to the world (SI2), 2023, bn USD. Sorted by SI2. Census $\kappa_i$ on \texttt{cl100k}. Not a test of \eqref{eq:dd}.}
-\label{tab:si2}
-\scriptsize
-\input{tables/table_si2.tex}
-\end{minipage}
-\end{table*}
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_si2.pdf}
-\caption{BaTIS computer-service exports to the world (SI2, balanced). Dashed line: public ChatGPT (late 2022). Levels, not a triple difference.}
-\label{fig:si2}
-\Description{Line chart of computer-service exports for Ireland, India, the United States, China, Germany, the Philippines, and Bangladesh, 2015 to 2025.}
-\end{figure}
-
-\FloatBarrier
-\section{Robustness}
-\label{sec:robust}
-
-Table~\ref{tab:robust} keeps the pooled dummy and changes the sample or the $\kappa$ meter. Dropping pandemic years 2020--2021 gives \DropPand{} (\DropPandSe{}). Dropping 2025 gives \DropY{} (\DropYSe{}). Replacing census \texttt{cl100k} $\kappa_i$ with the exporter's top-language \texttt{o200k} $\kappa$ gives \OKappa{} (\OKappaSe{}). A non-Latin dummy in place of $\ln\kappa$ gives \NLEst{} (\NLSe{}). Dropping the parent SI category, which already contains SI2, gives \DropSIEst{} (\DropSISe{}). Latin-script exporters: \LatEst{} (\LatSe{}). Non-Latin exporters: \NLatEst{} (\NLatSe{}). None of these pooled cells is a precise elasticity. The SI2 association in Table~\ref{tab:sector} is the cell that moves, and Figure~\ref{fig:eventsi2} is the event study for that cell.
-
-Tokenizer rank is not an artifact of one encoding (Table~\ref{tab:tokcorr}). On \NLangs{} languages, \texttt{cl100k} correlates 0.97 with Llama~3, 0.96 with Qwen~2.5, 0.91 with Mistral, 0.93 with Gemma~2, and only 0.64 with \texttt{o200k}. The 2024 revision is a different relative-price vector, not a rescaling. Llama~3 tracks \texttt{cl100k} for Dravidian scripts and not for Devanagari. Claude and Gemini tokenizers are not public as \texttt{tokenizer.json} files we can run. We do not invent those $\kappa$ values.
-
-CLDR language shares can overlap, so their sum can exceed 100 percent (Table~\ref{tab:exporters}). People report more than one language. Country $\kappa_i$ renormalizes the mapped shares to one before averaging; the table reports the raw sum, not a coverage rate. We do not treat a territory with mapped share under a few percent as measured.
-
-A mechanical placebo that swaps high-$\beta$ for low-$\beta$ on the same panel is exactly the negative of column (1) in Table~\ref{tab:dd}, because $\mathrm{High}\beta+\mathrm{Low}\beta=1$ and exporter-year effects absorb $\ln\kappa_i\times\mathrm{Post}$. We do not report that cell as independent evidence. Transport, travel, and finance in Table~\ref{tab:sector} are the placebos that can move on their own. The 2018--2019 fake post is the pre-trend test. It is not zero for SI2. We leave it in the table.
-
-\section{Policy}
-\label{sec:policy}
-
-A tokenizer is a relative-price vector. Shipping \texttt{o200k} cut Hindi's log tax by 1.11 on our sentences. That is a larger move than most tariff preferences developing countries receive on goods. It was a vendor decision, not a trade round. Foroutan et al.\ show that a parity-aware merge rule can do this on purpose~\cite{foroutan2026parity}.
-
-The same point applies inside a firm. A multilingual help desk that routes Kannada tickets through GPT-4-class models and English tickets through the same models is running a tariff schedule. Finance will see it as a cost center. Trade economists should see it as a terms-of-trade object. If the desk then switches to \texttt{o200k} or Gemma hosts, Kannada's relative bill falls even if the posted dollar price per token does not.
-
-Three instruments sit on the table. Public multilingual tokenizers, trained for parity on FLORES-like text~\cite{petrov2023,foroutan2026parity}. Posted prices per character or per byte rather than per token. Ahia et al.\ note that character pricing also fails, because scripts differ in characters per meaning~\cite{ahia2023}. Language-specific token list prices, which would make $\kappa$ explicit instead of burying it in the meter. None of these requires calling LLMs a utility. The companion paper is about whether the token can be a regulated unit at all~\cite{paul2026tokens}. This paper is about who pays, holding that unit fixed.
-
-Korinek and Stiglitz's development concern is usually about labor displacement~\cite{korinek2021ai}. Baldwin and Forslid's globotics path is about exporting labour services without a factory~\cite{baldwin2023globotics}. The language tax is a terms-of-trade channel that can bite even if employment in BPO holds up: the same worker, the same ticket, a worse relative price. Brynjolfsson, Hui, and Liu showed that cheaper translation expands goods trade~\cite{brynjolfsson2019mt}. Metered, English-centric translation can tax the services that replaced the factory.
-
-\section{Conclusion}
-\label{sec:conclusion}
-
-Some languages buy fewer units of meaning per billed token. We measured that tax on FLORES-200 across six tokenizers, including the 2024 \texttt{o200k} cut and Gemma~2, and we billed a matched work unit at posted input and output prices. We wrote down how the tax should move comparative advantage in token-heavy tasks after 2022, with the language of the task---not the exporter's census, and not an importer-language proxy---in the gravity term. On \WorldN{} exporter-to-world BaTIS cells the pooled PPML coefficient is \DDest{} (\DDse{}). Computer services are associated with \SITwoEst{} (\SITwoSe{}); a pre-ChatGPT placebo is \FakeSI{} (\FakeSISe{}). On \KijN{} bilateral cells, destination-language PPML without pair-sector effects is \KijEst{} (\KijSe{}), and OLS with those effects is \KijOls{} (\KijOlsSe{}). The language tax is a large relative-price fact. The trade evidence, including the SI2 association, is exploratory. A later draft can split English-medium invoices from local-language work. That split is not in BaTIS.
+On \texttt{cl100k} the right tail is a script tail. Every language above $\kappa=4$ in our set uses a non-Latin script, including Greek. Burmese is \HighKappa{}. Malayalam is \KappaMalayalam{}. Khmer is \KappaKhmer{}. Kannada is \KappaKannada{}. Telugu is \KappaTelugu{}. Tamil is \KappaTamil{}. Hindi is \KappaHindi{}. Latin-script European languages sit near 1.5 to 1.6. Chinese is \KappaChinese{}, because characters pack meaning even when merges are scarce. Figure~\ref{fig:kappa} plots the \texttt{cl100k} and \texttt{o200k} ratios. Table~\ref{tab:script} groups the \texttt{cl100k} means by script.
 
 \begin{figure*}[tbp]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/fig_kappa.pdf}
+\includegraphics[width=0.88\textwidth]{figures/fig_kappa.pdf}
 \caption{Language tax on FLORES-200 \texttt{dev} (\NSentences{} aligned sentences). $\kappa=1$ is English. \texttt{cl100k} billed GPT-4-class models. \texttt{o200k} billed GPT-4o-class models.}
 \label{fig:kappa}
 \Description{Horizontal bars of token ratios relative to English for 53 languages, cl100k versus o200k.}
 \end{figure*}
+
+\begin{table}[tbp]
+\centering
+\caption{Mean language tax by script group, \texttt{cl100k}, FLORES-200 \texttt{dev}.}
+\label{tab:script}
+\small
+\input{tables/table_script.tex}
+\end{table}
+
+Llama~3 tracks \texttt{cl100k} on Dravidian scripts: Telugu 8.08, Kannada 8.59. It is cheaper on Devanagari. Hindi is \KappaLlamaHindi{} on Llama~3 and \KappaHindi{} on \texttt{cl100k}. Gemma~2 sits closer to \texttt{o200k}. Hindi is \KappaHindiG{} and Burmese is \KappaBurmeseG{}. Across the \NLangs{} languages, \texttt{cl100k} correlates 0.97 with Llama~3, 0.96 with Qwen~2.5, 0.91 with Mistral, 0.93 with Gemma~2, and 0.64 with \texttt{o200k} (Table~\ref{tab:tokcorr}). The 2024 OpenAI revision is a different relative-price vector.
+
+A help desk that sends Kannada tickets through a GPT-4-class model and English tickets through the same model is already charging two prices for the same posted rate. Finance sees a cost center. The tokenizer sees a tariff schedule.
+
+\section{The 2024 revision}
+\label{sec:o200k}
+
+\texttt{o200k} compresses the right tail. Hindi falls from \KappaHindi{} to \KappaHindiO{}. Kannada falls from \KappaKannada{} to \KappaKannadaO{}. Telugu falls from \KappaTelugu{} to \KappaTeluguO{}. Burmese falls from \KappaBurmese{} to \KappaBurmeseO{}. Amharic barely moves: \KappaAmharic{} to \KappaAmharicO{}. On sentence 100 the Hindi string goes from \SentHi{} tokens to \SentHiO{}, and the Kannada string from \SentKn{} to \SentKnO{}. English stays at \SentEn{}.
+
+Foroutan, Meister, Paul, Niklaus, Ahmadi, Bosselut, and Sennrich show that a parity-aware merge rule can cut the Gini of per-language token costs on purpose~\cite{foroutan2026parity}. OpenAI's 2024 encoding did a version of that as a product change. Hindi's log tax fell by 1.11. A vendor can move this relative price without a tariff round, and without changing the posted dollar rate.
+
+The tail is smaller after \texttt{o200k}. It is still there. Burmese at \KappaBurmeseO{} and Khmer at \KappaKhmerO{} remain several times English. Amharic at \KappaAmharicO{} is the language the revision helped least in our set.
+
+\section{Dollars, then income}
+\label{sec:incidence}
+
+Table~\ref{tab:bill} converts $\kappa$ into a bill. At \$3 per million input tokens, a million tokens of English meaning cost \$3.00 in English, \$\BillHindi{} in Hindi, \$\BillKannada{} in Kannada, and \$\BillBurmese{} in Burmese on \texttt{cl100k}. After \texttt{o200k} the Hindi bill is \$\BillHindiO{} and the Burmese bill is \$\BillBurmeseO{}.
+
+\begin{table}[htbp]
+\centering
+\caption{Cost of one million tokens of English-equivalent meaning at \$3 per million billed input tokens.}
+\label{tab:bill}
+\small
+\input{tables/table_bill.tex}
+\end{table}
+
+A matched work unit tells the same story on a smaller packet. We take 50 aligned FLORES sentences, count the input tokens, and bill a same-language reply of equal length at \$3 input and \$15 output. English costs \$0.026. Hindi costs \$0.121, which is 4.71 times English. Kannada costs \$0.226. We do not run a model, so we do not score the reply.
+
+Income turns those dollars into time. Table~\ref{tab:incidence} prices a packet of one million English-meaning tokens at the country's census $\kappa_i$, then divides by GDP per capita per minute. In the United States that packet is \MinUS{} minutes of average income. In India it is \MinIndia{} minutes, about \HoursIndia{} hours. In Myanmar it is \MinMyanmar{} minutes, about \DaysMyanmar{} days. Ireland, with a census $\kappa$ of \KappaIreland{} and GDP per capita of \$\GdpIreland{}, is \MinIreland{} minutes.
+
+\begin{table*}[tbp]
+\centering
+\caption{Census language tax and the time cost of one million English-meaning tokens. GDP per capita is World Bank current dollars, latest year through \GdpYear{}. Minutes use census $\kappa_i$ on \texttt{cl100k}. The last column repeats the minutes on \texttt{o200k}.}
+\label{tab:incidence}
+\small
+\input{tables/table_incidence.tex}
+\end{table*}
+
+Two margins sit inside that table. Income is the larger one. Nigeria's census $\kappa$ is 1.00, and the English packet still takes about \MinNigeria{} minutes, because GDP per capita is \$\GdpNigeria{}. Language is the second margin. Inside India, the same packet at English $\kappa=1$ is \MinIndiaEnglish{} minutes. At Hindi $\kappa$ it is \MinIndiaHindi{} minutes. At Kannada $\kappa$ it is \MinIndiaKannada{} minutes. A US user paying the English bill spends \MinUSEnglish{} minutes; the US census weight of 1.08 is the 19 minutes in Table~\ref{tab:incidence}. After \texttt{o200k}, India's Hindi packet falls to \MinIndiaHindiO{} minutes.
+
+Across \NIncidenceCover{} countries with CLDR coverage of at least half the mapped mass, census $\kappa$ and log GDP per capita correlate \CorrKappaGdp{}. High-tax languages are somewhat more common in poorer countries. The correlation is modest. Plenty of high-income countries write in scripts the old OpenAI tokenizer treated poorly, and plenty of lower-income countries work in English or in a Latin-script language. The incidence result does not need a strong cross-country correlation. A \$3 English bill and a \$27 Kannada bill already land differently when daily GDP per capita is \$7 in India and \$247 in the United States.
+
+Census $\kappa_i$ is the weight for local-language use: a Kannada ticket, a Burmese form, a Hindi school query. English-medium export work is a different bill. Indian computer-service exports are mostly delivered in English. Applying India's 5.05 to those invoices would invent a cost the exporter does not pay. The tax that hits a firm is the tax on the language of the task.
+
+\section{What this measurement leaves open}
+\label{sec:open}
+
+We have a relative price. We do not have a trade elasticity. Services-trade files such as BaTIS record dollars by sector and partner. They do not record the language on the invoice. A regression of exports on census $\kappa$ mixes English-medium IT with local-language work and cannot separate the two. That split is the measurement a later paper would need.
+
+We also do not observe quality. A longer token list can come with a worse answer, which Ahia et al.\ already documented for several commercial models~\cite{ahia2023}. If that holds on current models, the language tax is a price gap and a quality gap at once. Our tables price the tokens.
+
+Three vendor choices would shrink the gap. A multilingual tokenizer trained for parity. A posted price per character, which Ahia et al.\ note still fails because scripts differ in characters per meaning~\cite{ahia2023}. A language-specific token price, which would put $\kappa$ on the invoice. The 2024 \texttt{o200k} release is evidence that the first of those can move quickly, and that it can move unevenly: Hindi gained more than Amharic.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Some languages buy less meaning per billed token. On FLORES-200 and \texttt{cl100k}, that ratio runs from 1 in English to \HighKappa{} in Burmese, with Hindi at \KappaHindi{} and Kannada at \KappaKannada{}. At \$3 per million tokens, Kannada meaning costs \$\BillKannada{}. The 2024 \texttt{o200k} encoding cuts Hindi to \KappaHindiO{} and leaves Burmese at \KappaBurmeseO{}. Scaled by GDP per capita, a million tokens of English meaning is \MinUS{} minutes of average US income and \MinIndia{} minutes of average Indian income at census weights. The language tax is a relative price on a meter the vendor controls. Who pays it depends on the language of the task, and on the income of the person holding the bill.
 
 \begin{table*}[tbp]
 \centering
@@ -444,72 +201,21 @@ Some languages buy fewer units of meaning per billed token. We measured that tax
 }
 \end{table*}
 
-\FloatBarrier
+\begin{table}[tbp]
+\centering
+\caption{Pearson correlation of language $\kappa$ across tokenizers, \NLangs{} FLORES languages.}
+\label{tab:tokcorr}
+\small
+\input{tables/table_tokcorr.tex}
+\end{table}
+
 \appendix
-% Macro so minipage [t] is not parsed as the end of \twocolumn[...].
-% table* would skip a page; this puts 16--19 at the top of the appendix
-% and lets A--C run on underneath.
-\newcommand{\appendixtables}{%
-\centering
-\setlength{\abovecaptionskip}{3pt}%
-\setlength{\belowcaptionskip}{2pt}%
-\renewcommand{\arraystretch}{0.9}%
-\begin{minipage}[t]{0.52\textwidth}%
-\centering
-\captionof{table}{CLDR-weighted census $\kappa_i$ for selected exporters. Share sums can exceed 100 percent because CLDR languages overlap; $\kappa_i$ renormalizes mapped shares to one.}%
-\label{tab:exporters}%
-\scriptsize
-\input{tables/table_exporters.tex}%
-\end{minipage}\hfill
-\begin{minipage}[t]{0.46\textwidth}%
-\centering
-\captionof{table}{Pooled event-study coefficients for Figure~\ref{fig:event}.}%
-\label{tab:event}%
-\scriptsize
-\input{tables/table_event.tex}%
-\end{minipage}
-
-\vspace{0.65em}
-
-\begin{minipage}[t]{0.58\textwidth}%
-\centering
-\captionof{table}{Pearson correlation of language $\kappa$ across tokenizers, \NLangs{} FLORES languages.}%
-\label{tab:tokcorr}%
-\scriptsize
-\input{tables/table_tokcorr.tex}%
-\end{minipage}\hfill
-\begin{minipage}[t]{0.40\textwidth}%
-\centering
-\captionof{table}{Exporter-to-world estimating sample after the $\kappa$ merge.}%
-\label{tab:sample}%
-\scriptsize
-\input{tables/table_sample.tex}%
-\end{minipage}
-\vspace{0.7em}
-}
-\twocolumn[\appendixtables]
-\section{Derivation of the cutoff intensity}
-\label{app:proof}
-
-From \eqref{eq:cost}, $c_S/c_N=(A_N/A_S)\,\omega^{1-\beta}\,\pi^{\beta}$. South is cheaper when $\ln(A_S/A_N)>(1-\beta)\ln\omega+\beta\ln\pi$. Collect $\beta$:
-\[
-\ln(A_S/A_N)-\ln\omega>\beta(\ln\pi-\ln\omega).
-\]
-If $\ln\pi>\ln\omega$, divide and obtain \eqref{eq:beta}, with South producing $\beta<\beta^{\ast}$. If $\ln\pi<\ln\omega$, the inequality flips and South produces the high-$\beta$ tasks. The constant $B(\beta)=(1-\beta)^{-(1-\beta)}\beta^{-\beta}$ cancels across countries. In the Eaton--Kortum step, $c_i^{s}\propto w_i^{1-\beta_s}(\kappa_{ij}\mu_i p_T)^{\beta_s}$, so $\ln X$ contains $-\theta\beta_s\ln\kappa_{ij}$. That is why \eqref{eq:dd} is in logs of $\kappa$, not in levels.
-
-\section{What was downloaded}
-\label{app:data}
-
-As of 4 December 2026: FLORES-200 $\kappa$ on six tokenizers (\NLangs{} languages); CLDR country weights (\NCountryKappa{} territories); World Bank WDI; OECD-WTO BaTIS exporter-to-world balanced flows for SI, SI2, SJ, SC, SD, SG, SK, \BatisYears{} (\NBatisObs{} raw rows, \WorldN{} after the $\kappa$ merge); the bilateral BaTIS cube (\BilatPanelN{} cells, \BilatExp{} exporters, \BilatImp{} importers); Eloundou occupation scores mapped to those seven EBOPS groups. Not downloaded: Anthropic Economic Index micro tables, O*NET, ILO wages, EF EPI, CEPII GeoDist, Claude and Gemini tokenizers, goods-trade placebos. Scripts in \texttt{data\_pipeline/} exit instead of filling a missing number.
-
-High-$\beta$ EBOPS 2010 groups in the binary: computer services (SI2), other business (SJ), telecommunications, computer and information (SI), and personal, cultural, and recreational (SK). Low-$\beta$ placebos: transport (SC), travel (SD), and financial services (SG). Eloundou means are in \texttt{data/processed/sector\_beta.csv}. Goods trade is still a second placebo we have not loaded.
-
 \section{Tokenizer notes}
 \label{app:tok}
 
-\texttt{cl100k\_base} is the encoding used by GPT-4-class Chat Completions APIs. \texttt{o200k\_base} is the encoding used by GPT-4o-class APIs. Llama~3 tokenizer files come from \texttt{unsloth/Llama-3.2-1B} (public \texttt{tokenizer.json}, Llama 3 Community License). Qwen~2.5 comes from \texttt{Qwen/Qwen2.5-0.5B}. Mistral comes from \texttt{mistralai/Mistral-7B-v0.3}. Gemma~2 comes from \texttt{unsloth/gemma-2-2b-it}, a public copy of Google's tokenizer (Gemma license). Mean English sentence length on \texttt{cl100k} is 25.9 tokens. Ratios use that mean, not a single sentence. Sentence 100 in the background section is an illustration, not the estimator.
+\texttt{cl100k\_base} is the encoding used by GPT-4-class Chat Completions APIs. \texttt{o200k\_base} is the encoding used by GPT-4o-class APIs. Llama~3 tokenizer files come from \texttt{unsloth/Llama-3.2-1B}. Qwen~2.5 comes from \texttt{Qwen/Qwen2.5-0.5B}. Mistral comes from \texttt{mistralai/Mistral-7B-v0.3}. Gemma~2 comes from \texttt{unsloth/gemma-2-2b-it}. Mean English sentence length on \texttt{cl100k} is 25.9 tokens. Ratios use that mean.
 
-Table~\ref{tab:exporters} lists CLDR language-share sums for digital-service exporters. The sums can exceed 100 percent because CLDR languages overlap; $\kappa_i$ renormalizes those shares before averaging. India is Hindi-weighted. The Philippines is English-weighted. Sri Lanka is Sinhala at $\kappa=7.82$ because we now tokenize Sinhala. Table~\ref{tab:event} repeats the pooled event-study coefficients. Table~\ref{tab:tokcorr} is the tokenizer correlation matrix. Table~\ref{tab:sample} is the exporter-to-world sample count.
+The official FLORES-200 tarball returned HTTP 403 from our host. We used the public files from Petrov et al.'s replication repository, the same CC-BY-SA sentences~\cite{petrov2023}. Scripts in \texttt{data\_pipeline/} exit if a source file is missing. They do not fill a blank cell with a guessed $\kappa$.
 
 \FloatBarrier
 \clearpage

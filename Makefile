@@ -1,4 +1,4 @@
-.PHONY: venv kappa countries trade coverage estimate extra paper arxiv all clean
+.PHONY: venv kappa countries trade coverage estimate extra incidence paper arxiv all clean
 
 PY ?= python3
 VENV = .venv
@@ -35,6 +35,9 @@ estimate: venv
 extra: venv
 	$(BIN)/python data_pipeline/07_extra_tables.py
 
+incidence:
+	$(PY) data_pipeline/08_incidence.py
+
 paper:
 	@mkdir -p paper/generated && cp -f generated/*.tex paper/generated/
 	@cd paper && \
@@ -53,9 +56,9 @@ arxiv: paper
 	@rm -rf dist/arxiv-src arxiv.zip
 	@mkdir -p dist/arxiv-src/generated dist/arxiv-src/tables dist/arxiv-src/figures
 	@cp paper/main.tex paper/main.bbl paper/references.bib paper/acmart.cls paper/ACM-Reference-Format.bst dist/arxiv-src/
-	@cp paper/generated/*.tex dist/arxiv-src/generated/
-	@cp paper/tables/*.tex dist/arxiv-src/tables/
-	@cp paper/figures/*.pdf dist/arxiv-src/figures/
+	@cp paper/generated/kappa_macros.tex paper/generated/incidence_macros.tex dist/arxiv-src/generated/
+	@cp paper/tables/table_kappa.tex paper/tables/table_script.tex paper/tables/table_bill.tex paper/tables/table_incidence.tex paper/tables/table_tokcorr.tex dist/arxiv-src/tables/
+	@cp paper/figures/fig_kappa.pdf dist/arxiv-src/figures/
 	@printf '%s\n' \
 	  '{' \
 	  '  "process": { "compiler": "pdflatex" },' \
@@ -66,9 +69,9 @@ arxiv: paper
 	  > dist/arxiv-src/00README.json
 	@printf '%s\n' \
 	  'arXiv source bundle for:' \
-	  '  The Language Tax and Comparative Advantage in Digital Services' \
+	  '  The Language Tax: What a Token Costs in Each Language' \
 	  '' \
-	  'Primary category: econ.GN. Cross-list: econ.EM, cs.CL.' \
+	  'Primary category: econ.GN. Cross-list: cs.CL.' \
 	  'Primary file: main.tex (pdflatex; see 00README.json)' \
 	  'Bibliography: main.bbl (required; the name must match main.tex)' \
 	  'Document class: acmart sigconf, nonacm. This upload is a' \
@@ -79,7 +82,7 @@ arxiv: paper
 	@unzip -l arxiv.zip | tail -n 20
 	@ls -lh arxiv.zip language-tax.pdf
 
-all: coverage estimate extra paper arxiv
+all: coverage estimate extra incidence paper arxiv
 
 clean:
 	rm -f paper/main.aux paper/main.bbl paper/main.blg paper/main.log

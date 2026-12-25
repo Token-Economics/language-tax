@@ -1,4 +1,4 @@
-# The Language Tax and Comparative Advantage in Digital Services
+# The Language Tax: What a Token Costs in Each Language
 
 Working paper from [Token Economics](https://github.com/Token-Economics).
 
@@ -12,9 +12,9 @@ Companion measurement paper: [Tokens as a Utility](https://osf.io/preprints/soca
 
 ## Claim in one line
 
-Tokenizers bill some languages more than English for the same sentence. On FLORES-200 and OpenAI `cl100k`, Burmese is 11.66 times English and Hindi is 4.79 times. Hindi's unit-cost increase at a 30 percent token share is about 60 percent; the inverse trade-weight term at $\theta=4$ is 556 percent. The trade test is exploratory: pooled PPML is -0.044 (0.052). Computer services (SI2) are associated with -0.121 (0.042); a 2018-2019 placebo is already -0.083 (0.049).
+Tokenizers bill some languages more than English for the same sentence. On FLORES-200 and OpenAI `cl100k`, Burmese is 11.66 times English, Kannada is 8.89, and Hindi is 4.79. At $3 per million input tokens, a million tokens of English meaning costs $3 in English and $26.66 in Kannada. The 2024 `o200k` tokenizer cuts Hindi to 1.58. Scaled by GDP per capita, that packet is 19 minutes of average US income and 2,985 minutes of average Indian income at census language weights.
 
-## What we measured (4 December 2026)
+## What we measured
 
 | Object | Result |
 | --- | --- |
@@ -22,33 +22,22 @@ Tokenizers bill some languages more than English for the same sentence. On FLORE
 | Tokenizers | `cl100k`, `o200k`, Llama 3, Qwen 2.5, Mistral, Gemma 2 |
 | Highest `cl100k` $\kappa$ | Burmese 11.66, Malayalam 8.95, Khmer 8.92, Kannada 8.89, Telugu 8.35 |
 | Hindi | 4.79 on `cl100k`, 1.58 on `o200k`, 1.83 on Gemma 2 |
-| Country index | 251 CLDR territories. India 5.05, Bangladesh 5.10, Philippines 1.52, Ireland 1.07, Sweden 1.31 |
-| WDI commercial services | country-year coverage, 2015-2024 |
-| WDI ICT services | country-year coverage, 2015-2024 |
-| BaTIS exporter-to-world | 15,400 raw rows (15,015 after $\kappa$ merge), 195 exporters, 2015-2025, seven EBOPS categories |
-| BaTIS bilateral | 2,912,910 cells, 195 exporters, 195 importers |
-| Sector $\beta$ | pre-declared binary plus Eloundou occupation weights |
-| World PPML | $-0.044$ $(0.052)$, $n=15{,}015$ |
-| World OLS | $+0.080$ $(0.048)$ |
-| Bilateral $\kappa_{ij}$ PPML (no pair FE) | $-0.535$ $(0.087)$, $n=2{,}912{,}910$ |
-| Bilateral $\kappa_{ij}$ OLS (pair-sector FE) | $+0.035$ $(0.005)$ |
+| Country index | 251 CLDR territories. India 5.05, Bangladesh 5.10, Philippines 1.52, Ireland 1.07 |
+| Incidence | World Bank GDP per capita, current USD, latest year through 2025. 200 countries merged |
+
+This draft prices the meter. It does not estimate a trade elasticity. BaTIS files stay in the repo from the earlier draft; they do not record the language on the invoice.
 
 ## Reproduce
 
 ```bash
 make kappa       # FLORES-200 + tokenizers -> kappa table
 make countries   # CLDR-weighted country kappa
-make trade       # OECD BaTIS exporter-world + World Bank WDI
-make bilateral   # OECD BaTIS bilateral cube (large)
-make beta        # Eloundou occupation scores -> EBOPS
-make estimate    # PPML / OLS triple difference, including SI2 event study
-make extra       # sector-by-sector, placebos, drop parent SI
+make incidence   # dollar bills and GDP-per-capita minutes
 make paper       # latexmk, tectonic, or texlive docker
 make arxiv       # arxiv.zip (also rebuilds the PDF)
-make all
 ```
 
-Python 3.12+ with `requirements.txt`. `data_pipeline/06_estimate.py` exits if the exporter-world BaTIS file is missing. It does not invent a coefficient.
+Python 3.12+ with `requirements.txt`. `data_pipeline/08_incidence.py` uses the saved World Bank GDP file. It does not invent a missing country.
 
 ## Repo layout
 
@@ -60,7 +49,3 @@ Python 3.12+ with `requirements.txt`. `data_pipeline/06_estimate.py` exits if th
 | `data/README.md` | Sources, licenses, access dates |
 | `data/processed/` | Measured csv and COVERAGE.md |
 | `generated/` | TeX macros from the measurement |
-
-## Manual downloads still needed
-
-Anthropic Economic Index tables, O*NET, ILO wages, EF EPI, CEPII GeoDist. Instructions in `data/README.md`.

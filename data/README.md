@@ -82,7 +82,8 @@ https://unctadstat.unctad.org/datacentre/
 
 | Series | Source | Auto? |
 | --- | --- | --- |
-| GDP per capita | World Bank NY.GDP.PCAP.KD | yes, if API up |
+| GDP per capita, constant 2015 USD | World Bank NY.GDP.PCAP.KD | yes, if API up |
+| GDP per capita, current USD | World Bank NY.GDP.PCAP.CD | saved pull, 16 December 2026 vintage |
 | Wages | ILOSTAT | no, manual |
 | Internet users | World Bank IT.NET.USER.ZS (ITU) | yes, if API up |
 | EF English Proficiency Index | https://www.ef.com/wwen/epi/ | no, manual, check license |
